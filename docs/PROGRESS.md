@@ -14,4 +14,14 @@ Revisión del contenido público: archivos versionados inspeccionados para crede
 
 ## Siguiente paso
 
-F2 desarrollará el frontend visual con datos sintéticos tras autorización del usuario.
+## F2 — PASS
+
+Interfaz visual responsiva implementada con datos sintéticos y estado local. Incluye acceso de demostración sin autenticación, menú lateral, navegación móvil, dashboard, inventario, ficha, alta y edición de producto, entradas, salidas, transferencias, préstamos, devoluciones, obras, historial, categorías y reportes. Incluye buscador, filtros, estados vacíos, validaciones, confirmaciones y modo claro y oscuro. El botón de exportación informa que esa función llegará en una fase posterior. El QR es opcional y no participa en el flujo.
+
+Validaciones con Node.js 24.24.0: `npm run build` PASS, `npm run typecheck` PASS, `npm run lint` PASS y `npm run test:e2e` PASS, con 3 pruebas de navegador. Las pruebas cubren navegación, búsqueda sin resultados, validación y alta de producto, entrada, salida, transferencia, préstamo y devolución. Se comprobó `document.documentElement.scrollWidth <= window.innerWidth` en acceso, dashboard e inventario a 1440 y 390 px. Capturas de esas vistas en ambos tamaños están en `tests/screenshots/`. El SHA-256 del logo se verificó contra el PNG adjunto sin modificaciones.
+
+No se conectaron servicios externos ni se implementó autenticación real. Los datos se reinician al recargar la página. Las operaciones son solo una simulación visual y no proporcionan persistencia ni seguridad.
+
+## Siguiente paso
+
+F3, Supabase, autenticación y políticas RLS, requiere autorización del usuario.
