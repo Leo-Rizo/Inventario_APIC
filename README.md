@@ -1,5 +1,18 @@
 # Inventario APIC
 
-Proyecto de inventario APIC.
+Sistema interno de inventario para Constructora APIC. Actualmente se prepara la infraestructura local. Las funciones de inventario y Supabase llegarán en fases posteriores.
 
-Este repositorio reúne el código y la documentación del proyecto para poder trabajar desde distintos equipos.
+## Desarrollo
+
+Requiere Node.js LTS y npm.
+
+```bash
+npm ci
+npm run dev
+```
+
+Abre http://localhost:3000. Valida con `npm run lint`, `npm run typecheck` y `npm run build`.
+
+Con Docker instalado, ejecuta `docker compose up --build`.
+
+Consulta [requerimientos](docs/REQUIREMENTS.md), [arquitectura](docs/ARCHITECTURE.md) y [progreso](docs/PROGRESS.md). No subas secretos ni datos empresariales a este repositorio público.
