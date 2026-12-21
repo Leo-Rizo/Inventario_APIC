@@ -1,8 +1,8 @@
 # Arquitectura propuesta
 
-Next.js App Router y TypeScript estricto para la aplicación. Tailwind CSS, shadcn/ui y Lucide para la interfaz desde F2. Supabase PostgreSQL, Auth y Storage desde F3. Docker para desarrollo local. Vitest para lógica y Playwright para flujos cuando existan. Vercel es candidato de hosting en F9.
+Next.js App Router y TypeScript estricto para la aplicación. Node.js 24 LTS y npm para desarrollo local. Tailwind CSS, shadcn/ui y Lucide para la interfaz desde F2. Supabase PostgreSQL, Auth y Storage desde F3. Vitest para lógica y Playwright para flujos cuando existan. Vercel es candidato de hosting en F9.
 
-La base de F1 contiene `src/app`, `public/branding`, configuración de TypeScript y Tailwind, y Docker. No se conecta a servicios externos.
+La base de F1 contiene `src/app`, `public/branding`, configuración de TypeScript y Tailwind, y scripts npm. No se conecta a servicios externos.
 
 ## Datos
 
