@@ -282,7 +282,9 @@ Verificación en QA:
 - `npm run typecheck` y `npm run lint` pasan.
 - Interfaz contra QA: alta de préstamo (Pendiente 1.5 de 1.5), devolución parcial de 0.5 (Pendiente 1 de 1.5), y detalle de QA-fijo en Oficina con total 2, prestado 1 y disponible 1. La base confirma un préstamo, 0.5 devuelto y el total de producto sin cambios.
 
-No probado en pantalla: devolución mayor a lo pendiente (cubierta por prueba de base y validación en pantalla); vista móvil (pendiente de despliegue).
+Devolución mayor a lo pendiente en pantalla: el campo tiene límite máximo igual a lo pendiente, así que el navegador bloquea el envío; no se crea devolución (conteo en base: 0). La validación en código y la prueba de base cubren el mismo caso.
+
+Vista móvil: pendiente de despliegue.
 
 Nota de permisos: los permisos de QA para tablas nuevas vienen de valores por defecto. La migración añade `grant select` explícito a `loans` y `loan_returns` para `authenticated` y revoca a `anon`, porque producción no concede acceso automático a tablas nuevas. La prueba de interfaz se hizo antes de añadir esa línea; la suite final sí se ejecutó con ella.
 
