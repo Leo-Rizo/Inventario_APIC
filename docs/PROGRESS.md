@@ -115,3 +115,9 @@ Relación verificada contra Auth sin imprimir correos: daniel, nicolas y leonard
 Decisión del responsable: no rotar por ahora `SUPABASE_SERVICE_ROLE_KEY`. Riesgo abierto: `AGENTS.md` la trata como potencialmente comprometida y pide sustituirla antes de producción. Mantener esta nota hasta resolverlo.
 
 Pendiente: que cada usuario cambie su contraseña al primer acceso, y validar el flujo de cada uno como se hizo con Miguel. Borrar los archivos privados de credenciales tras la entrega.
+
+## F3-R3 — estado de cuentas gestionadas
+
+Miguel y leonardo completaron el cambio de contraseña (verificado en solo lectura: `password_reset_required=false`, `apic_managed_account=true`, membresía activa). Pablo, daniel, nicolas y andy siguen con cambio obligatorio pendiente y membresía activa. Hasta que cada uno cambie su contraseña, su cuenta no puede usar operaciones directas ni la aplicación.
+
+Pendiente: validar el acceso de cada usuario tras su cambio; escrituras y RLS en un proyecto de prueba desechable; riesgo abierto de la clave service_role antes de producción.
