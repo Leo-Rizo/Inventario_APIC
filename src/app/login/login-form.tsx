@@ -31,7 +31,11 @@ export default function LoginForm() {
       setError("Usuario o contraseña incorrectos.");
       return;
     }
-    if (result.data.user?.app_metadata.password_reset_required === true) {
+    if (result.data.user?.app_metadata.apic_managed_account !== true) {
+      setError("La cuenta aún no está habilitada para este acceso.");
+      return;
+    }
+    if (result.data.user.app_metadata.password_reset_required !== false) {
       router.replace("/auth/set-password");
       router.refresh();
       return;

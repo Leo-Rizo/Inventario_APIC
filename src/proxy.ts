@@ -33,7 +33,10 @@ export async function proxy(request: NextRequest) {
     destination.search = "";
     return NextResponse.redirect(destination);
   }
-  if (user?.app_metadata.password_reset_required === true &&
+  if (user && user.app_metadata.apic_managed_account !== true && path !== "/login") {
+    return NextResponse.redirect(new URL("/login?denied=1", request.url));
+  }
+  if (user?.app_metadata.password_reset_required !== false &&
       path !== "/auth/set-password" && path !== "/login") {
     return NextResponse.redirect(new URL("/auth/set-password", request.url));
   }

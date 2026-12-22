@@ -31,19 +31,28 @@ const plan = names.filter(name => name === target).map(name => {
   if (matches.length > 1) throw new Error(`Cuentas ambiguas para ${name}; revisar sin modificar.`);
   return { name, alias, user: matches[0] };
 });
+if (process.env.APIC_DRY_RUN === "1") {
+  const candidate = plan[0];
+  const { data: member } = candidate.user
+    ? await admin.from("apic_members").select("is_active").eq("user_id", candidate.user.id).maybeSingle()
+    : { data: null };
+  console.log(JSON.stringify({ username: candidate.name, existing: !!candidate.user,
+    userId: candidate.user?.id ?? null, activeMembership: member?.is_active === true }));
+  process.exit(0);
+}
 const credentials = [];
 writeFileSync(outputPath, "[]", { mode: 0o600, flag: "wx" });
 for (const item of plan) {
   const password = randomBytes(32).toString("base64url");
   const attributes = { email: item.alias, password, email_confirm: true,
-    app_metadata: { ...(item.user?.app_metadata ?? {}), password_reset_required: true } };
+    app_metadata: { ...(item.user?.app_metadata ?? {}), apic_managed_account: true, password_reset_required: true } };
   const result = item.user
     ? await admin.auth.admin.updateUserById(item.user.id, attributes)
     : await admin.auth.admin.createUser(attributes);
   if (result.error || !result.data.user) throw new Error(`No se pudo provisionar ${item.name}; revisar estado antes de reintentar.`);
-  const { error: memberError } = await admin.from("apic_members").upsert({ user_id: result.data.user.id, is_active: true });
-  if (memberError) throw new Error(`Cuenta ${item.name} actualizada, pero falló la membresía; revisar antes de reintentar.`);
   credentials.push({ username: item.name, temporaryPassword: password });
   writeFileSync(outputPath, JSON.stringify(credentials, null, 2), { mode: 0o600 });
+  const { error: memberError } = await admin.from("apic_members").upsert({ user_id: result.data.user.id, is_active: true });
+  if (memberError) throw new Error(`Cuenta ${item.name} actualizada, pero falló la membresía (${memberError.code}); revisar antes de reintentar.`);
 }
 console.log(`Se prepararon ${credentials.length} cuentas. Entrega las credenciales por un canal privado y elimina el archivo después.`);
