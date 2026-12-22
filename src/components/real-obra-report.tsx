@@ -35,7 +35,9 @@ function safeCell(value: string) {
 }
 
 function csvEscape(value: string | number) {
-  const text = safeCell(String(value));
+  // Los números van sin protección: un negativo como -0.25 debe quedar como número, no como texto.
+  if (typeof value === "number") return String(value);
+  const text = safeCell(value);
   return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
@@ -50,6 +52,7 @@ export default function RealObraReport({ obras, products, locations }: { obras: 
   const [rows, setRows] = useState<ReportRow[]>([]);
   const [outstanding, setOutstanding] = useState<Map<string, { product: string; pending: number }>>(new Map());
   const [ran, setRan] = useState(false);
+  const [generatedAt, setGeneratedAt] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -115,6 +118,7 @@ export default function RealObraReport({ obras, products, locations }: { obras: 
     built.sort((a, b) => a.date.localeCompare(b.date));
     setRows(built);
     setOutstanding(pending);
+    setGeneratedAt(new Date().toLocaleString("es-MX"));
     setRan(true);
     setBusy(false);
   }
@@ -135,7 +139,18 @@ export default function RealObraReport({ obras, products, locations }: { obras: 
     URL.revokeObjectURL(url);
   }
 
+  // El PDF se genera con la impresión del navegador ("Guardar como PDF"): solo se muestra el área del reporte.
   return <section className="card real-form real-obra-report">
+    <style>{`
+      .obra-print-area { display: none; }
+      @media print {
+        body * { visibility: hidden; }
+        .obra-print-area, .obra-print-area * { visibility: visible; }
+        .obra-print-area { display: block; position: absolute; left: 0; top: 0; width: 100%; color: #000; background: #fff; font-size: 11pt; }
+        .obra-print-area table { width: 100%; border-collapse: collapse; }
+        .obra-print-area th, .obra-print-area td { border: 1px solid #999; padding: 4px; text-align: left; vertical-align: top; }
+      }
+    `}</style>
     <h2>Reporte por obra</h2>
     {error && <div className="alert failure" role="alert">{error}</div>}
     <form onSubmit={(event) => { event.preventDefault(); void generate(); }}>
@@ -164,7 +179,24 @@ export default function RealObraReport({ obras, products, locations }: { obras: 
           {row.detail && <small>{row.detail}</small>}
         </li>)}
       </ul>
-      <button className="btn" onClick={exportCsv}>Exportar CSV</button>
+      <div className="real-row">
+        <button className="btn" onClick={exportCsv}>Exportar CSV</button>
+        <button className="btn" onClick={() => window.print()}>Exportar PDF</button>
+      </div>
+      <div className="obra-print-area">
+        <h1>Reporte de obra: {obraName}</h1>
+        <p>Periodo: {from || "desde el inicio"} a {to || "hoy"}. Generado el {generatedAt}.</p>
+        <h2>Pendiente de devolución</h2>
+        {outstanding.size === 0 ? <p>No hay préstamos pendientes.</p> : <table>
+          <thead><tr><th>Producto</th><th>Pendiente</th></tr></thead>
+          <tbody>{[...outstanding.entries()].map(([productId, entry]) => <tr key={productId}><td>{entry.product}</td><td>{entry.pending}</td></tr>)}</tbody>
+        </table>}
+        <h2>Movimientos y préstamos</h2>
+        <table>
+          <thead><tr><th>Fecha</th><th>Tipo</th><th>Producto</th><th>Ubicación</th><th>Cantidad</th><th>Detalle</th></tr></thead>
+          <tbody>{rows.map((row, index) => <tr key={`print-${row.date}-${index}`}><td>{new Date(row.date).toLocaleString("es-MX")}</td><td>{row.type}</td><td>{row.product}</td><td>{row.location}</td><td>{row.quantity}</td><td>{row.detail}</td></tr>)}</tbody>
+        </table>
+      </div>
     </>)}
   </section>;
 }

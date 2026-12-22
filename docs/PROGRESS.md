@@ -337,3 +337,23 @@ Limitaciones:
 - Vista móvil pendiente de despliegue.
 
 Pendiente de F7: exportación a PDF y verificación del contenido del CSV.
+
+## F7 — exportación PDF y revisión de CSV (tercer bloque)
+
+Estado: implementado y probado en pantalla contra QA. Sin cambios de base de datos. No aplicado a producción. Sin commit.
+
+Cambios:
+- `src/components/real-obra-report.tsx`: botón "Exportar PDF" que abre la impresión del navegador sobre un área del reporte (obra, periodo, fecha de generación, pendientes y movimientos). El PDF se guarda con "Guardar como PDF" del diálogo de impresión. No se añadió librería ni se envían datos a servicios externos.
+- Corrección del CSV: las cantidades numéricas se escribían con apóstrofo protector (`'-0.25`) porque la protección contra fórmulas también alcanzaba a los números. Ahora los números salen sin protección; solo los textos que empiezan con =, +, -, @ o tabulador reciben apóstrofo.
+
+Verificación:
+- `npm run typecheck` y `npm run lint` pasan.
+- CSV en QA, capturado desde la página: BOM UTF-8 presente (bytes EF BB BF); cabecera `Fecha,Tipo,Producto,Ubicación,Cantidad,Detalle`; la salida aparece como `-0.25` numérico; el préstamo aparece como `0.05` con "Responsable: José Pérez, equipo · Destino: Montaje ñandú" entre comillas, con acentos conservados.
+- El área imprimible existe con 3 filas (1 pendiente y 2 movimientos), oculta en pantalla.
+
+No verificado:
+- El diálogo de impresión y el PDF generado en un equipo real. Solo se comprobó que el área imprimible tiene el contenido esperado.
+- Apertura del CSV en Excel con configuración regional distinta al punto decimal.
+- Vista móvil, pendiente de despliegue.
+
+Nota: las pruebas de descarga dejaron archivos CSV con datos sintéticos de QA en la carpeta de descargas del navegador de prueba; pueden borrarse.
