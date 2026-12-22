@@ -258,3 +258,32 @@ Probado en la interfaz local conectada solo a QA:
 Verificación en base QA: el conteo de movimientos fue 11 antes y después del intento con nota vacía; sin cambios.
 
 Pendiente fuera de F5 ahora: vista móvil, al desplegar la app.
+
+## F6 — préstamos y devoluciones
+
+Estado: implementado y probado en QA. No aplicado a producción; requiere autorización explícita y revisión de sus permisos antes de aplicarse.
+
+Diseño:
+- Un préstamo no crea movimiento en `stock_movements`: el total no cambia; reduce la disponibilidad. Una devolución la restablece.
+- `loans` y `loan_returns` son inmutables (triggers que impiden update y delete) y solo se escriben mediante `create_loan` y `return_loan`, con RLS que cierra la escritura directa.
+- `loan_balances` (vista con `security_invoker`) muestra lo prestado pendiente por producto y ubicación.
+- `check_stock_movement` ahora exige total − préstamos pendientes ≥ 0. Por eso una salida, transferencia o corrección no puede sacar existencias prestadas. Esta función estaba en producción sin versionar en el repositorio; la migración la versiona con la nueva regla.
+- Préstamos y devoluciones toman el mismo candado por producto y ubicación que F5.
+
+Cambios:
+- `supabase/migrations/20261224100000_f6_loans.sql`.
+- `src/components/real-loans.tsx`: alta de préstamo, historial con pendiente y devolución en línea con nota opcional.
+- `src/components/real-inventory.tsx`: en el detalle, total, prestado y disponible por ubicación y totales.
+- `src/lib/supabase/database.types.ts`: tablas, vista y funciones de F6.
+
+Verificación en QA:
+- Suite completa: 65 de 65 PASS (40 previas y 25 de F6), con F6 aplicado antes de las pruebas de F5 para comprobar la nueva validación de stock contra F5.
+- Pruebas F6 cubren: préstamo válido; mayor a lo disponible; responsable y destino vacíos; decimales y cantidades inválidas; usuario inactivo y gate; inserción directa y modificación/borrado cerrados; salida y transferencia que dejarían menos de lo prestado; devolución parcial, mayor a lo pendiente, completa y repetida; saldo prestado en cero tras devolver; lectura por usuario activo e inactivo.
+- `npm run typecheck` y `npm run lint` pasan.
+- Interfaz contra QA: alta de préstamo (Pendiente 1.5 de 1.5), devolución parcial de 0.5 (Pendiente 1 de 1.5), y detalle de QA-fijo en Oficina con total 2, prestado 1 y disponible 1. La base confirma un préstamo, 0.5 devuelto y el total de producto sin cambios.
+
+No probado en pantalla: devolución mayor a lo pendiente (cubierta por prueba de base y validación en pantalla); vista móvil (pendiente de despliegue).
+
+Nota de permisos: los permisos de QA para tablas nuevas vienen de valores por defecto. La migración añade `grant select` explícito a `loans` y `loan_returns` para `authenticated` y revoca a `anon`, porque producción no concede acceso automático a tablas nuevas. La prueba de interfaz se hizo antes de añadir esa línea; la suite final sí se ejecutó con ella.
+
+Pendiente antes de producción: decidir sobre `PRUEBA SINTETICA F3R3` y revisar que la app de producción funcione con la nueva validación de stock.

@@ -91,6 +91,36 @@ export type Database = {
         Update: never;
         Relationships: [];
       };
+      loans: {
+        Row: {
+          id: string;
+          product_id: string;
+          location_id: string;
+          responsible: string;
+          destination: string;
+          quantity: number;
+          loaned_on: string;
+          expected_return_on: string | null;
+          note: string | null;
+          created_by: string | null;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      loan_returns: {
+        Row: {
+          id: string;
+          loan_id: string;
+          quantity: number;
+          note: string | null;
+          returned_at: string;
+          created_by: string | null;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
     };
     Views: {
       inventory_balances: {
@@ -100,6 +130,14 @@ export type Database = {
           location_id: string | null;
           location_name: string | null;
           quantity: number | null;
+        };
+        Relationships: [];
+      };
+      loan_balances: {
+        Row: {
+          product_id: string;
+          location_id: string;
+          loaned: number | null;
         };
         Relationships: [];
       };
@@ -119,6 +157,14 @@ export type Database = {
       };
       reverse_stock_movement: {
         Args: { p_movement: string; p_note: string };
+        Returns: string;
+      };
+      create_loan: {
+        Args: { p_product: string; p_location: string; p_responsible: string; p_destination: string; p_quantity: number; p_expected_return_on: string | null; p_note: string | null };
+        Returns: string;
+      };
+      return_loan: {
+        Args: { p_loan: string; p_quantity: number; p_note: string | null };
         Returns: string;
       };
     };
