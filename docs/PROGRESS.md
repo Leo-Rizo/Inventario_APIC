@@ -24,7 +24,7 @@ No se conectaron servicios externos ni se implementó autenticación real. Los d
 
 ## Siguiente paso
 
-## F3-R1 — PARTIAL
+## F3-R1 — CERRADO-PARTIAL
 
 Se inspeccionó el proyecto remoto `fxmjnaegvyctpqgyljdk` antes de modificarlo. El esquema existente se documentó en `REMOTE_SCHEMA.md`. Se instaló Supabase SSR con clientes tipados, sesión mediante cookies, protección de ruta y comprobación de membresía activa. El login usa Supabase Auth y se eliminó el acceso de demostración. El registro público se deshabilitó en Supabase. `.env.local` contiene solo la URL y la clave publicable y está ignorado por Git.
 
@@ -43,3 +43,21 @@ La vista local respondió HTTP 200 en `127.0.0.1:3000/demo` tras iniciar el serv
 ## Siguiente paso
 
 Completar y verificar el acceso de los usuarios autorizados antes de cerrar F3 como PASS. F4 requiere autorización nueva.
+
+F3 quedó cerrado como PARTIAL por decisión del usuario. El proyecto Auth muestra cuatro cuentas invitadas; otras dos invitaciones permanecen pendientes, una por límite de correo y otra por decisión del usuario. No se verificó el acceso real con credenciales de un miembro.
+
+## F4 — PARTIAL
+
+Se inspeccionó de nuevo el esquema remoto antes de aplicar cambios. Existían `products`, `locations`, `stock_movements`, `apic_members` e `inventory_balances`, sin historial `supabase_migrations.schema_migrations`. No se ejecutó `db push`. La migración F4 se aplicó en SQL Editor dentro de una transacción y se conserva en `supabase/migrations/20261222210000_f4_products_inventory.sql`.
+
+F4 amplió `products` con ID APIC automático, categoría, unidad, tipo de control, mínimo, descripción y archivado. Creó catálogos configurables y metadatos de fotografías con RLS. `stock_movements.quantity` admite tres decimales y `inventory_balances` calcula saldos por ubicación con `security_invoker=true`. El alta de producto y cantidades iniciales usa una función transaccional que registra movimientos con usuario y rechaza miembros inactivos. Un trigger impide modificar o borrar movimientos.
+
+Los identificadores APIC y campos de auditoría de productos y fotos se protegieron contra edición. Una política redundante de actualización agregada durante F4 se retiró; la política existente de actualización y la restricción de miembro activo siguen vigentes.
+
+La ruta protegida `/` consulta productos, catálogos, saldos y fotografías en Supabase. Incluye alta, edición, archivado, búsqueda, filtro, carga, vacío y errores. Las fotos se comprimen antes de subir al bucket privado y admiten portada. La ruta `/demo` mantiene datos sintéticos solo en desarrollo.
+
+Verificaciones remotas: siete columnas nuevas en `products`, ocho políticas de catálogos y fotos, tres categorías y tres unidades genéricas, cantidades `numeric`, vista con `security_invoker=true`, RLS de fotos activo y bucket privado. El remoto tenía cero productos y cero movimientos al verificar. La función de alta rechazó una ejecución sin identidad. Peticiones anónimas a `products`, `categories`, `units`, `product_images` e `inventory_balances` recibieron HTTP 401.
+
+Validaciones locales con Node.js 24.24.0: `npm run build`, `npm run typecheck` y `npm run lint` pasaron. Lint emitió cuatro advertencias sin errores. Playwright registró cinco pruebas aprobadas, incluidas la protección de la ruta real y la ausencia de `/demo` en producción. El proceso de Playwright no cerró por sí solo en Windows y se interrumpió después de mostrar las cinco pruebas aprobadas.
+
+Pendientes de F4: no hay sesión autorizada para probar alta real, persistencia tras recarga, saldos positivos, edición, archivado ni carga y lectura de fotos. El historial de migraciones CLI sigue sin reconciliarse; no ejecutar `db push` antes de resolverlo. Los pendientes de F3 permanecen documentados. F5 requiere autorización aparte.

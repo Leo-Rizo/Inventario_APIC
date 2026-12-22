@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import InventoryApp from "@/components/inventory-app";
+import RealInventory from "@/components/real-inventory";
 
 export default async function Home() {
   const supabase = await createClient();
@@ -16,5 +16,5 @@ export default async function Home() {
     .eq("is_active", true)
     .maybeSingle();
   if (memberError || !member) redirect("/login?denied=1");
-  return <InventoryApp />;
+  return <RealInventory />;
 }

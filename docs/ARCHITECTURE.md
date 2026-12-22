@@ -17,3 +17,9 @@ La ruta `/demo` está limitada a `NODE_ENV=development` y muestra solo estado si
 El destino actual de las invitaciones es `http://localhost:3000`. Antes de ofrecer acceso desde Vercel habrá que configurar la URL pública y los redireccionamientos de Auth, además de comprobar el flujo de invitación y contraseña. No hay despliegue en F3.
 
 El logo original permanece en `public/branding/apic-logo.png` sin modificaciones.
+
+## F4
+
+La ruta protegida `/` usa consultas reales a Supabase para productos, catálogos, existencias y fotografías. La ruta `/demo` conserva datos sintéticos y solo está disponible en desarrollo. El alta de producto y cantidades iniciales se ejecuta en una única función SQL transaccional. `inventory_balances` calcula el saldo por producto y ubicación a partir del historial de movimientos. Las fotografías se comprimen en el navegador y se guardan en el bucket privado con metadatos de portada.
+
+La migración F4 amplía las tablas existentes, crea catálogos y metadatos de fotos, y vuelve a crear la vista derivada dentro de una transacción para admitir cantidades decimales. El historial de Supabase CLI no existe en el proyecto remoto inspeccionado, por lo que no se ha ejecutado `db push`.

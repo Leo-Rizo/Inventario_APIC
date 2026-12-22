@@ -11,3 +11,7 @@ Proyecto `fxmjnaegvyctpqgyljdk`. Inspección de metadatos, sin consultar registr
 Las cuatro tablas tienen RLS activo. Ya existen políticas de lectura para miembros y de escritura en productos y movimientos. La migración agrega políticas restrictivas de miembro activo sin sustituir las existentes. No crea tablas de inventario ni elimina datos. El bucket `product-images` se creó privado y vacío.
 
 El esquema existente es más pequeño que el modelo previsto en F0. En F3 solo se integra Auth y Storage. Las ampliaciones de inventario pertenecen a fases posteriores.
+
+## F4
+
+La inspección previa a F4 confirmó las mismas cinco relaciones públicas y ausencia de `supabase_migrations.schema_migrations`. Tras aplicar la migración, `products` tiene siete columnas adicionales, `stock_movements.quantity` es `numeric`, y la vista `inventory_balances` conserva `security_invoker=true`. Se añadieron `categories`, `units` y `product_images`. Las tablas nuevas usan RLS. El bucket `product-images` continúa privado. En la verificación había cero productos y cero movimientos.

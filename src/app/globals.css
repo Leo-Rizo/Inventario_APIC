@@ -886,3 +886,24 @@ tbody tr:hover {
     display: none;
   }
 }
+.real-inventory { max-width: 1300px; margin: auto; }
+.shell { margin-left:242px; min-width:0; }
+.content { padding:34px 38px 80px; }
+.real-toolbar,.real-row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:16px 0; }
+.real-toolbar input,.real-toolbar select,.real-form input,.real-form select,.real-form textarea { padding:10px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--text); max-width:100%; }
+.real-toolbar>input { flex:1; min-width:200px; }
+.real-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; }
+.real-product { text-align:left; display:flex; flex-direction:column; gap:8px; padding:16px; color:var(--text); min-width:0; }
+.real-product img { width:100%; height:130px; object-fit:cover; border-radius:8px; }
+.real-product strong { font-size:17px; }
+.real-product em { color:#d97706; font-style:normal; }
+.real-detail,.real-form { padding:20px; margin-top:20px; }
+.real-detail h2,.real-form h2 { margin-top:0; }
+.real-form form { display:flex; flex-wrap:wrap; gap:14px; margin:12px 0 20px; }
+.real-form label { display:flex; flex-direction:column; gap:6px; flex:1 1 180px; }
+.real-form textarea { min-height:80px; }
+.real-form fieldset { width:100%; display:flex; flex-wrap:wrap; gap:12px; border:1px solid var(--line); border-radius:8px; }
+.real-photos { display:flex; flex-wrap:wrap; gap:12px; margin-top:16px; }
+.real-photos>div { width:150px; display:flex; flex-direction:column; gap:6px; }
+.real-photos img { width:150px; height:110px; object-fit:cover; border-radius:8px; }
+@media(max-width:760px) {.shell { margin-left:0; } .content { padding:22px 16px 70px; } .real-toolbar { align-items:stretch; } .real-toolbar>input,.real-toolbar select { width:100%; } .real-inventory { padding-bottom:70px; }}

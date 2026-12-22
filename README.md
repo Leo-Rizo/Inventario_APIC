@@ -18,6 +18,6 @@ Para revisar las pantallas sin iniciar sesión durante el desarrollo, abre [http
 
 Valida con `npm run build`, `npm run typecheck`, `npm run lint` y `npm run test:e2e`. Playwright utiliza Chrome instalado en Windows y un servidor local en el puerto 3200.
 
-Las pantallas de inventario siguen siendo una simulación visual: sus operaciones no escriben en Supabase y se reinician al recargar. El bucket `product-images` es privado; la integración de fotografías en la interfaz queda para una fase posterior.
+La ruta principal muestra el inventario persistente de Supabase a usuarios con membresía activa. Las altas usan una operación atómica para registrar cantidades iniciales. Los archivos del bucket `product-images` son privados. Las demás operaciones de movimiento quedan para fases posteriores.
 
 Consulta [requerimientos](docs/REQUIREMENTS.md), [arquitectura](docs/ARCHITECTURE.md), [esquema remoto](docs/REMOTE_SCHEMA.md) y [progreso](docs/PROGRESS.md). No subas secretos ni datos empresariales a este repositorio público.
