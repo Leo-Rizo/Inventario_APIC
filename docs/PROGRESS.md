@@ -95,3 +95,13 @@ Miguel fue provisionado en su cuenta existente (UUID conservado, membresía acti
 No se ejecutaron pruebas de escritura (productos, movimientos, fotos) ni pruebas con los demás usuarios. Pendiente: validar escrituras en un proyecto de prueba desechable; aplicar el mismo flujo a pablo, daniel, nicolas, andy y leonardo; documentar el trigger `check_stock_before_insert` (`check_stock_movement`), que existe en el remoto y no en el repositorio; rotar `SUPABASE_SERVICE_ROLE_KEY` antes de producción; resolver Playwright y advertencias de ESLint. F5 sigue sin autorización.
 
 Entorno local: `npm run dev` con Node.js 24.24.0 de `.tools/` responde en `localhost:3000` (`/login` 200, `/` redirige a `/login` sin sesión).
+
+## Calidad local: ESLint, build y Playwright
+
+ESLint pasó de cuatro advertencias a cero. En `src/components/real-inventory.tsx`, cerrar sesión ahora navega con `router.replace("/login")` en lugar de `location.href`. Las dos fotografías usan `<img>` deliberadamente, porque son URLs firmadas de Storage privado que el optimizador de `next/image` no sirve sin configuración adicional; la excepción queda acotada con `eslint-disable`/`eslint-enable` y su motivo.
+
+Con Node.js 24.24.0 de `.tools/`: `npm run lint` PASS sin advertencias, `npm run typecheck` PASS, `npm run build` PASS. Playwright con `playwright.config.ts`: 7 de 7 pruebas PASS, incluidas la prueba de login responsivo en 390 px y la verificación de que `/demo` no existe en producción.
+
+Durante una ejecución anterior, un `next start` en el puerto 3200 quedó activo tras cerrar Playwright, como ocurre en Windows según F3-R3. Playwright reutilizó ese proceso, que servía un build anterior, y la prueba responsiva falló. Se detuvo ese proceso y la suite se repitió sin cambios de código, con 7 de 7 PASS. Antes de volver a ejecutar Playwright, conviene confirmar que el puerto 3200 esté libre.
+
+Pendiente: `playwright.direct.config.ts` duplica la configuración sin `webServer`; conviene eliminarlo en una limpieza posterior. No ejecutar `npm run dev` y `npm run build` a la vez, porque comparten `.next`.
