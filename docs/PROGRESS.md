@@ -104,4 +104,4 @@ Con Node.js 24.24.0 de `.tools/`: `npm run lint` PASS sin advertencias, `npm run
 
 Durante una ejecución anterior, un `next start` en el puerto 3200 quedó activo tras cerrar Playwright, como ocurre en Windows según F3-R3. Playwright reutilizó ese proceso, que servía un build anterior, y la prueba responsiva falló. Se detuvo ese proceso y la suite se repitió sin cambios de código, con 7 de 7 PASS. Antes de volver a ejecutar Playwright, conviene confirmar que el puerto 3200 esté libre.
 
-Pendiente: `playwright.direct.config.ts` duplica la configuración sin `webServer`; conviene eliminarlo en una limpieza posterior. No ejecutar `npm run dev` y `npm run build` a la vez, porque comparten `.next`.
+`playwright.direct.config.ts`, que duplicaba la configuración sin `webServer`, fue eliminado en un commit posterior. No ejecutar `npm run dev` y `npm run build` a la vez, porque comparten `.next`.
