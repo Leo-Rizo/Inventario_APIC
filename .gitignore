@@ -10,3 +10,6 @@ test-results/
 *.tsbuildinfo
 .DS_Store
 .tools/
+dev.stdout.log
+dev.stderr.log
+supabase/.temp/

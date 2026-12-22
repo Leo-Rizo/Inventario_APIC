@@ -1,20 +1,23 @@
 # Inventario APIC
 
-Sistema interno de inventario para Constructora APIC. La infraestructura local está preparada. Las funciones de inventario y Supabase llegarán en fases posteriores.
+Aplicación interna de inventario para Constructora APIC. F3 conecta el acceso a Supabase Auth; la interfaz de inventario aún usa datos sintéticos y estado local.
 
-## Desarrollo
+## Desarrollo local
 
 Requiere Node.js 24 LTS y npm.
 
 ```bash
 npm ci
+cp .env.example .env.local
 npm run dev
 ```
 
-Abre http://localhost:3000. Valida con `npm run lint`, `npm run typecheck` y `npm run build`.
+Completa `.env.local` con la URL y la clave publicable del proyecto APIC. Ese archivo se ignora en Git. Abre [http://localhost:3000](http://localhost:3000). El registro público está deshabilitado y el acceso exige una cuenta invitada con membresía activa en `apic_members`.
 
-F2 ofrece una demostración visual. Pulsa **Explorar demostración** para revisar las pantallas y operar con datos sintéticos. Los cambios viven solo en el navegador y se reinician al recargar. El formulario de acceso no autentica usuarios.
+Para revisar las pantallas sin iniciar sesión durante el desarrollo, abre [http://localhost:3000/demo](http://localhost:3000/demo). Esta ruta solo existe en `npm run dev`, usa exclusivamente datos sintéticos y no concede acceso a Supabase. En compilaciones de producción responde 404.
 
-Las pruebas de navegador se ejecutan con `npm run test:e2e` después de compilar con `npm run build`. Playwright utiliza Chrome instalado en Windows y un servidor local en el puerto 3200.
+Valida con `npm run build`, `npm run typecheck`, `npm run lint` y `npm run test:e2e`. Playwright utiliza Chrome instalado en Windows y un servidor local en el puerto 3200.
 
-Consulta [requerimientos](docs/REQUIREMENTS.md), [arquitectura](docs/ARCHITECTURE.md) y [progreso](docs/PROGRESS.md). No subas secretos ni datos empresariales a este repositorio público.
+Las pantallas de inventario siguen siendo una simulación visual: sus operaciones no escriben en Supabase y se reinician al recargar. El bucket `product-images` es privado; la integración de fotografías en la interfaz queda para una fase posterior.
+
+Consulta [requerimientos](docs/REQUIREMENTS.md), [arquitectura](docs/ARCHITECTURE.md), [esquema remoto](docs/REMOTE_SCHEMA.md) y [progreso](docs/PROGRESS.md). No subas secretos ni datos empresariales a este repositorio público.
