@@ -7,9 +7,11 @@ import { createClient } from "@supabase/supabase-js";
 const names = ["pablo", "daniel", "nicolas", "andy", "miguel", "leonardo"];
 const { NEXT_PUBLIC_SUPABASE_URL: url, SUPABASE_SERVICE_ROLE_KEY: key,
   APIC_EXISTING_USER_MAP: mappingText, APIC_CREDENTIAL_OUTPUT: output,
-  APIC_TARGET_USER: target } = process.env;
+  APIC_TARGET_USERS: targetsText, APIC_TARGET_USER: singleTarget } = process.env;
 if (!url || !key || !mappingText || !output) throw new Error("Falta configuración administrativa segura.");
-if (!target || !names.includes(target)) throw new Error("Indica un APIC_TARGET_USER válido; primero miguel.");
+const targets = (targetsText ?? singleTarget ?? "").split(",").map(name => name.trim()).filter(Boolean);
+if (targets.length === 0 || targets.some(name => !names.includes(name)) || new Set(targets).size !== targets.length)
+  throw new Error("Indica APIC_TARGET_USERS con nombres válidos y sin repetir.");
 const outputPath = resolve(output);
 const rel = relative(process.cwd(), outputPath);
 if (!isAbsolute(rel) && !rel.startsWith("..")) throw new Error("La salida de credenciales debe estar fuera del repositorio.");
@@ -24,7 +26,7 @@ for (let page = 1; ; page++) {
   users.push(...data.users);
   if (data.users.length < 1000) break;
 }
-const plan = names.filter(name => name === target).map(name => {
+const plan = names.filter(name => targets.includes(name)).map(name => {
   const alias = `${name}@apic.invalid`;
   const legacy = existingEmails[name];
   const matches = users.filter(user => user.email === alias || (legacy && user.email === legacy));
@@ -32,12 +34,15 @@ const plan = names.filter(name => name === target).map(name => {
   return { name, alias, user: matches[0] };
 });
 if (process.env.APIC_DRY_RUN === "1") {
-  const candidate = plan[0];
-  const { data: member } = candidate.user
-    ? await admin.from("apic_members").select("is_active").eq("user_id", candidate.user.id).maybeSingle()
-    : { data: null };
-  console.log(JSON.stringify({ username: candidate.name, existing: !!candidate.user,
-    userId: candidate.user?.id ?? null, activeMembership: member?.is_active === true }));
+  const report = [];
+  for (const candidate of plan) {
+    const { data: member } = candidate.user
+      ? await admin.from("apic_members").select("is_active").eq("user_id", candidate.user.id).maybeSingle()
+      : { data: null };
+    report.push({ username: candidate.name, existing: !!candidate.user,
+      userId: candidate.user?.id ?? null, activeMembership: member?.is_active === true });
+  }
+  console.log(JSON.stringify(report));
   process.exit(0);
 }
 const credentials = [];

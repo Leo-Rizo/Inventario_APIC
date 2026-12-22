@@ -105,3 +105,13 @@ Con Node.js 24.24.0 de `.tools/`: `npm run lint` PASS sin advertencias, `npm run
 Durante una ejecución anterior, un `next start` en el puerto 3200 quedó activo tras cerrar Playwright, como ocurre en Windows según F3-R3. Playwright reutilizó ese proceso, que servía un build anterior, y la prueba responsiva falló. Se detuvo ese proceso y la suite se repitió sin cambios de código, con 7 de 7 PASS. Antes de volver a ejecutar Playwright, conviene confirmar que el puerto 3200 esté libre.
 
 `playwright.direct.config.ts`, que duplicaba la configuración sin `webServer`, fue eliminado en un commit posterior. No ejecutar `npm run dev` y `npm run build` a la vez, porque comparten `.next`.
+
+## F3-R3 — aprovisionamiento de pablo, daniel, nicolas, andy y leonardo
+
+`scripts/provision-users.mjs` acepta ahora `APIC_TARGET_USERS` (lista separada por comas) y escribe todas las credenciales en un único archivo privado fuera del repositorio. Miguel no se incluye porque ya completó su cambio. Las cuentas con correo previo conservan su UUID; al provisionar, su correo de acceso se reemplaza por `<usuario>@apic.invalid`. Por eso ya no pueden recuperar contraseña por correo, consistente con el diseño sin correo.
+
+Relación verificada contra Auth sin imprimir correos: daniel, nicolas y leonardo tenían cuenta previa; pablo y andy no. Se asumió que «leo» corresponde a leonardo. Verificación de solo lectura posterior: las cinco cuentas tienen `apic_managed_account=true`, `password_reset_required=true` y membresía activa.
+
+Decisión del responsable: no rotar por ahora `SUPABASE_SERVICE_ROLE_KEY`. Riesgo abierto: `AGENTS.md` la trata como potencialmente comprometida y pide sustituirla antes de producción. Mantener esta nota hasta resolverlo.
+
+Pendiente: que cada usuario cambie su contraseña al primer acceso, y validar el flujo de cada uno como se hizo con Miguel. Borrar los archivos privados de credenciales tras la entrega.
