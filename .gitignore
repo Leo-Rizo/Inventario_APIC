@@ -12,4 +12,8 @@ test-results/
 .tools/
 dev.stdout.log
 dev.stderr.log
+dev-server.out.log
+dev-server.err.log
+test-server.out.log
+test-server.err.log
 supabase/.temp/
