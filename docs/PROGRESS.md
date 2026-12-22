@@ -235,3 +235,13 @@ No probado en la interfaz:
 Hallazgo: el uso de `prompt()` para la nota de corrección es frágil; conviene reemplazarlo por un formulario en la interfaz antes de cerrar F5 del todo.
 
 Nota: la instancia de producción de la app local se detuvo sin escrituras. No se hizo ninguna escritura en producción durante esta confirmación.
+## F5 — corrección con formulario en línea
+
+Cambio: el botón "Corregir" ya no usa `prompt()`. Abre un formulario dentro de la fila con nota obligatoria, "Confirmar corrección" y "Cancelar".
+
+Verificación:
+- `npm run typecheck` y `npm run lint` pasan.
+- En la interfaz contra QA: Cancelar cierra el formulario sin registrar; confirmar con nota crea el movimiento compensatorio de +0,25, marca la salida como "Corregido" y muestra la nota.
+- En la base de QA: saldo de QA-fijo 4,000 (3,75 + 0,25) y una sola corrección para la salida.
+
+Pendiente: la validación con nota vacía depende del atributo `required` del navegador; no se probó en pantalla.

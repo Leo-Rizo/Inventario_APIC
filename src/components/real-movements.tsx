@@ -48,6 +48,8 @@ export default function RealMovements({ products, locations, onChanged }: { prod
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [correctingId, setCorrectingId] = useState<string | null>(null);
+  const [correctionNote, setCorrectionNote] = useState("");
 
   const productName = useMemo(() => new Map(products.map((item) => [item.id, item.name])), [products]);
   const locationName = useMemo(() => new Map(locations.map((item) => [item.id, item.name])), [locations]);
@@ -87,14 +89,25 @@ export default function RealMovements({ products, locations, onChanged }: { prod
     setBusy(false);
   }
 
-  async function correct(movement: Movement) {
-    const text = window.prompt("Nota de la corrección (obligatoria):");
-    if (text === null) return;
-    if (!text.trim()) return setError("La corrección requiere una nota.");
+  function openCorrection(movement: Movement) {
+    setError(""); setNotice("");
+    setCorrectionNote("");
+    setCorrectingId(movement.id);
+  }
+
+  function cancelCorrection() {
+    setCorrectingId(null);
+    setCorrectionNote("");
+  }
+
+  async function confirmCorrection(event: React.FormEvent, movement: Movement) {
+    event.preventDefault();
+    const text = correctionNote.trim();
+    if (!text) return setError("La corrección requiere una nota.");
     setBusy(true); setError(""); setNotice("");
-    const result = await db.rpc("reverse_stock_movement", { p_movement: movement.id, p_note: text.trim() });
+    const result = await db.rpc("reverse_stock_movement", { p_movement: movement.id, p_note: text });
     if (result.error) setError(friendly(result.error.message));
-    else { setNotice("Corrección registrada."); await loadHistory(); await onChanged(); }
+    else { setNotice("Corrección registrada."); setCorrectingId(null); setCorrectionNote(""); await loadHistory(); await onChanged(); }
     setBusy(false);
   }
 
@@ -142,7 +155,14 @@ export default function RealMovements({ products, locations, onChanged }: { prod
           {movement.reason && <small>Motivo: {movement.reason}</small>}
           {movement.note && <small>Nota: {movement.note}</small>}
           {isReversed && <em>Corregido</em>}
-          {canCorrect && !isReversed && <button className="plain" disabled={busy} onClick={() => void correct(movement)}>Corregir</button>}
+          {canCorrect && !isReversed && correctingId !== movement.id && <button className="plain" disabled={busy} onClick={() => openCorrection(movement)}>Corregir</button>}
+          {correctingId === movement.id && <form className="correction-form" onSubmit={(event) => void confirmCorrection(event, movement)}>
+            <label>Nota de la corrección (obligatoria)
+              <input value={correctionNote} onChange={(e) => setCorrectionNote(e.target.value)} autoFocus required />
+            </label>
+            <button className="btn primary" disabled={busy}>{busy ? "Corrigiendo..." : "Confirmar corrección"}</button>
+            <button type="button" className="plain" disabled={busy} onClick={cancelCorrection}>Cancelar</button>
+          </form>}
         </li>;
       })}
     </ul>}
