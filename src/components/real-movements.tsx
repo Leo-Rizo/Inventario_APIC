@@ -7,6 +7,7 @@ import type { Database } from "@/lib/supabase/database.types";
 type Product = Database["public"]["Tables"]["products"]["Row"];
 type Location = Database["public"]["Tables"]["locations"]["Row"];
 type Movement = Database["public"]["Tables"]["stock_movements"]["Row"];
+type Obra = Database["public"]["Tables"]["obras"]["Row"];
 type Kind = "entrada" | "salida" | "transferencia";
 
 const db = createClient();
@@ -29,19 +30,21 @@ const messages: Record<string, string> = {
   "already reversed": "Este movimiento ya fue corregido.",
   "transfer legs cannot be reversed individually": "Las transferencias no se corrigen por pata; registra una transferencia inversa.",
   "cannot reverse a correction": "Una corrección no se puede corregir.",
+  "invalid obra": "La obra seleccionada no está activa.",
 };
 
 function friendly(message: string) {
   return messages[message] ?? message;
 }
 
-export default function RealMovements({ products, locations, onChanged }: { products: Product[]; locations: Location[]; onChanged: () => Promise<void> }) {
+export default function RealMovements({ products, locations, obras, onChanged }: { products: Product[]; locations: Location[]; obras: Obra[]; onChanged: () => Promise<void> }) {
   const [history, setHistory] = useState<Movement[]>([]);
   const [reversed, setReversed] = useState<Set<string>>(new Set());
   const [kind, setKind] = useState<Kind>("entrada");
   const [productId, setProductId] = useState("");
   const [fromId, setFromId] = useState("");
   const [toId, setToId] = useState("");
+  const [obraId, setObraId] = useState("");
   const [quantity, setQuantity] = useState("");
   const [reason, setReason] = useState("");
   const [note, setNote] = useState("");
@@ -67,7 +70,7 @@ export default function RealMovements({ products, locations, onChanged }: { prod
   useEffect(() => { const timer = setTimeout(() => { void loadHistory(); }, 0); return () => clearTimeout(timer); }, [loadHistory]);
 
   function reset() {
-    setQuantity(""); setReason(""); setNote(""); setFromId(""); setToId("");
+    setQuantity(""); setReason(""); setNote(""); setFromId(""); setToId(""); setObraId("");
   }
 
   async function submit(event: React.FormEvent) {
@@ -80,9 +83,9 @@ export default function RealMovements({ products, locations, onChanged }: { prod
     if (kind === "transferencia" && (!fromId || !toId || fromId === toId)) return setError("La transferencia requiere ubicaciones de origen y destino distintas.");
     setBusy(true);
     const result = kind === "entrada"
-      ? await db.rpc("register_stock_movement", { p_product: productId, p_location: toId, p_kind: "entrada", p_quantity: amount, p_reason: null, p_note: note.trim() || null })
+      ? await db.rpc("register_stock_movement", { p_product: productId, p_location: toId, p_kind: "entrada", p_quantity: amount, p_reason: null, p_note: note.trim() || null, p_obra: obraId || null })
       : kind === "salida"
-        ? await db.rpc("register_stock_movement", { p_product: productId, p_location: fromId, p_kind: "salida", p_quantity: amount, p_reason: reason.trim(), p_note: note.trim() || null })
+        ? await db.rpc("register_stock_movement", { p_product: productId, p_location: fromId, p_kind: "salida", p_quantity: amount, p_reason: reason.trim(), p_note: note.trim() || null, p_obra: obraId || null })
         : await db.rpc("transfer_stock", { p_product: productId, p_from: fromId, p_to: toId, p_quantity: amount, p_note: note.trim() || null });
     if (result.error) setError(friendly(result.error.message));
     else { setNotice("Movimiento registrado."); reset(); await loadHistory(); await onChanged(); }
@@ -138,6 +141,11 @@ export default function RealMovements({ products, locations, onChanged }: { prod
       </label>}
       <label>Cantidad<input type="number" min="0" step="0.001" value={quantity} onChange={(e) => setQuantity(e.target.value)} /></label>
       {kind === "salida" && <label>Motivo obligatorio<input value={reason} onChange={(e) => setReason(e.target.value)} /></label>}
+      {kind !== "transferencia" && <label>Obra opcional
+        <select value={obraId} onChange={(e) => setObraId(e.target.value)}>
+          <option value="">Sin obra</option>{obras.map((obra) => <option key={obra.id} value={obra.id}>{obra.name}</option>)}
+        </select>
+      </label>}
       <label>Observaciones opcionales<input value={note} onChange={(e) => setNote(e.target.value)} /></label>
       <button className="btn primary" disabled={busy}>{busy ? "Registrando..." : "Registrar movimiento"}</button>
     </form>

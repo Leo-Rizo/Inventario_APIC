@@ -8,6 +8,7 @@ type Product = Database["public"]["Tables"]["products"]["Row"];
 type Location = Database["public"]["Tables"]["locations"]["Row"];
 type Loan = Database["public"]["Tables"]["loans"]["Row"];
 type LoanReturn = Database["public"]["Tables"]["loan_returns"]["Row"];
+type Obra = Database["public"]["Tables"]["obras"]["Row"];
 
 const db = createClient();
 
@@ -21,6 +22,7 @@ const messages: Record<string, string> = {
   "loan already returned": "Este préstamo ya fue devuelto por completo.",
   "return exceeds outstanding": "La devolución supera lo pendiente del préstamo.",
   "loan not found": "No se encontró el préstamo.",
+  "invalid obra": "La obra seleccionada no está activa.",
 };
 
 function friendly(message: string) {
@@ -31,11 +33,12 @@ function isValidAmount(amount: number) {
   return Number.isFinite(amount) && amount > 0 && Math.round(amount * 1000) === amount * 1000;
 }
 
-export default function RealLoans({ products, locations, onChanged }: { products: Product[]; locations: Location[]; onChanged: () => Promise<void> }) {
+export default function RealLoans({ products, locations, obras, onChanged }: { products: Product[]; locations: Location[]; obras: Obra[]; onChanged: () => Promise<void> }) {
   const [loans, setLoans] = useState<Loan[]>([]);
   const [returns, setReturns] = useState<LoanReturn[]>([]);
   const [productId, setProductId] = useState("");
   const [locationId, setLocationId] = useState("");
+  const [obraId, setObraId] = useState("");
   const [responsible, setResponsible] = useState("");
   const [destination, setDestination] = useState("");
   const [quantity, setQuantity] = useState("");
@@ -75,7 +78,7 @@ export default function RealLoans({ products, locations, onChanged }: { products
   useEffect(() => { const timer = setTimeout(() => { void loadLoans(); }, 0); return () => clearTimeout(timer); }, [loadLoans]);
 
   function resetForm() {
-    setLocationId(""); setResponsible(""); setDestination(""); setQuantity(""); setExpectedReturn(""); setNote("");
+    setLocationId(""); setResponsible(""); setDestination(""); setQuantity(""); setExpectedReturn(""); setNote(""); setObraId("");
   }
 
   async function submitLoan(event: React.FormEvent) {
@@ -95,6 +98,7 @@ export default function RealLoans({ products, locations, onChanged }: { products
       p_quantity: amount,
       p_expected_return_on: expectedReturn || null,
       p_note: note.trim() || null,
+      p_obra: obraId || null,
     });
     if (result.error) setError(friendly(result.error.message));
     else { setNotice("Préstamo registrado."); resetForm(); await loadLoans(); await onChanged(); }
@@ -142,6 +146,11 @@ export default function RealLoans({ products, locations, onChanged }: { products
       <label>Destino<input value={destination} onChange={(e) => setDestination(e.target.value)} /></label>
       <label>Cantidad<input type="number" min="0" step="0.001" value={quantity} onChange={(e) => setQuantity(e.target.value)} /></label>
       <label>Fecha estimada de devolución (opcional)<input type="date" value={expectedReturn} onChange={(e) => setExpectedReturn(e.target.value)} /></label>
+      <label>Obra opcional
+        <select value={obraId} onChange={(e) => setObraId(e.target.value)}>
+          <option value="">Sin obra</option>{obras.map((obra) => <option key={obra.id} value={obra.id}>{obra.name}</option>)}
+        </select>
+      </label>
       <label>Observaciones opcionales<input value={note} onChange={(e) => setNote(e.target.value)} /></label>
       <button className="btn primary" disabled={busy}>{busy ? "Registrando..." : "Registrar préstamo"}</button>
     </form>

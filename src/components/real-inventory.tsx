@@ -7,6 +7,8 @@ import { createClient } from "@/lib/supabase/client";
 import type { Database } from "@/lib/supabase/database.types";
 import RealMovements from "@/components/real-movements";
 import RealLoans from "@/components/real-loans";
+import RealObras, { type Obra } from "@/components/real-obras";
+import RealObraReport from "@/components/real-obra-report";
 
 type Product = Database["public"]["Tables"]["products"]["Row"];
 type Category = Database["public"]["Tables"]["categories"]["Row"];
@@ -39,6 +41,7 @@ export default function RealInventory() {
   const [locations, setLocations] = useState<Location[]>([]);
   const [balances, setBalances] = useState<Balance[]>([]);
   const [loanBalances, setLoanBalances] = useState<LoanBalance[]>([]);
+  const [obras, setObras] = useState<Obra[]>([]);
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [photoUrls, setPhotoUrls] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
@@ -65,7 +68,7 @@ export default function RealInventory() {
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
-    const [p,c,u,l,b,i,lb] = await Promise.all([
+    const [p,c,u,l,b,i,lb,o] = await Promise.all([
       db.from("products").select("*").order("created_at", { ascending: false }),
       db.from("categories").select("*").order("name"),
       db.from("units").select("*").order("name"),
@@ -73,13 +76,14 @@ export default function RealInventory() {
       db.from("inventory_balances").select("*"),
       db.from("product_images").select("*").order("created_at"),
       db.from("loan_balances").select("*"),
+      db.from("obras").select("*").order("name"),
     ]);
-    const failed = [p,c,u,l,b,i,lb].find((result) => result.error);
+    const failed = [p,c,u,l,b,i,lb,o].find((result) => result.error);
     if (failed?.error) setError(`No se pudo cargar el inventario. ${failed.error.message}`);
     else {
       setProducts(p.data ?? []); setCategories(c.data ?? []); setUnits(u.data ?? []);
       setLocations(l.data ?? []); setBalances(b.data ?? []); setPhotos(i.data ?? []);
-      setLoanBalances(lb.data ?? []);
+      setLoanBalances(lb.data ?? []); setObras(o.data ?? []);
       const urls = await Promise.all((i.data ?? []).map(async (photo) => {
         const { data } = await db.storage.from("product-images").createSignedUrl(photo.storage_path, 3600);
         return [photo.id, data?.signedUrl ?? ""] as const;
@@ -189,8 +193,10 @@ export default function RealInventory() {
       {loading ? <p role="status">Cargando inventario...</p> : products.length===0 ? <div className="empty">Aún no hay productos. Registra el primero.</div> : visible.length===0 ? <div className="empty">No hay productos con esos filtros.</div> : <div className="real-grid">{visible.map(product=>{const cover=photos.find(i=>i.product_id===product.id && i.is_cover);const count=balance(product.id);return <button className="card real-product" key={product.id} onClick={()=>setSelected(product.id)}>{cover && photoUrls[cover.id] && /* eslint-disable @next/next/no-img-element -- signed URLs from private storage */ <img src={photoUrls[cover.id]} alt="" /> /* eslint-enable @next/next/no-img-element */}<small>{product.apic_code ?? "Sin código"}</small><strong>{product.name}</strong><span>{categories.find(c=>c.id===product.category_id)?.name ?? "Sin categoría"}</span><b>{count} {units.find(u=>u.id===product.unit_id)?.symbol ?? "unidades"}</b>{product.minimum_stock!==null && count<product.minimum_stock && <em>Stock bajo</em>}{product.archived_at && <em>Archivado</em>}</button>})}</div>}
       {current && <section className="card real-detail"><div className="real-row"><h2>{current.name}</h2><button className="plain" onClick={()=>setSelected(null)}>Cerrar</button></div><p>{current.apic_code} · {current.control_type ?? "Sin tipo"}</p><p>{current.description}</p><div className="real-row"><button className="btn" onClick={()=>edit(current)}>Editar</button>{!current.archived_at && <button className="btn" disabled={busy} onClick={()=>void archive(current)}>Archivar</button>}</div><h3>Existencias por ubicación</h3>{locations.map(loc=><div className="detail-row" key={loc.id}><span>{loc.name}</span><span>Total {balance(current.id,loc.id)}</span><span>Prestado {loaned(current.id,loc.id)}</span><strong>Disponible {balance(current.id,loc.id)-loaned(current.id,loc.id)}</strong></div>)}<div className="detail-row"><strong>Total</strong><span>Total {balance(current.id)}</span><span>Prestado {loaned(current.id)}</span><strong>Disponible {balance(current.id)-loaned(current.id)}</strong></div><h3>Fotografías</h3><input aria-label="Agregar fotografías" type="file" accept="image/*" multiple disabled={busy} onChange={e=>void upload(e.target.files)} /><div className="real-photos">{photos.filter(p=>p.product_id===current.id).map(photo=><div key={photo.id}>{photoUrls[photo.id] && /* eslint-disable @next/next/no-img-element -- signed URLs from private storage */ <img src={photoUrls[photo.id]} alt="Fotografía del producto" /> /* eslint-enable @next/next/no-img-element */}<button onClick={()=>void setCover(photo)} disabled={busy||photo.is_cover}>{photo.is_cover?"Portada":"Usar como portada"}</button><button onClick={()=>void removePhoto(photo)}>Eliminar</button></div>)}</div></section>}
       <section className="card real-form"><h2>{editing ? "Editar producto" : "Registrar producto"}</h2><form onSubmit={save}><label>Nombre<input required value={name} onChange={e=>setName(e.target.value)} /></label><label>Descripción<textarea value={description} onChange={e=>setDescription(e.target.value)} /></label><label>Categoría<select value={categoryId} onChange={e=>setCategoryId(e.target.value)}><option value="">Sin categoría</option>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label><label>Unidad<select value={unitId} onChange={e=>setUnitId(e.target.value)}><option value="">Sin unidad</option>{units.map(u=><option key={u.id} value={u.id}>{u.name} ({u.symbol})</option>)}</select></label><label>Tipo de control<select value={controlType} onChange={e=>setControlType(e.target.value)}>{controls.map(c=><option key={c} value={c}>{c}</option>)}</select></label><label>Stock mínimo opcional<input type="number" min="0" step="0.001" value={minimum} onChange={e=>setMinimum(e.target.value)} /></label>{!editing && <fieldset><legend>Cantidad inicial por ubicación</legend>{locations.map(loc=><label key={loc.id}>{loc.name}<input type="number" min="0" step="0.001" value={initial[loc.id] ?? ""} onChange={e=>setInitial({...initial,[loc.id]:e.target.value})} /></label>)}</fieldset>}<div className="real-row"><button className="btn primary" disabled={busy}>{busy?"Guardando...":"Guardar producto"}</button>{editing && <button type="button" className="btn" onClick={resetForm}>Cancelar edición</button>}</div></form></section>
-      <RealMovements products={products} locations={locations} onChanged={load} />
-      <RealLoans products={products} locations={locations} onChanged={load} />
+      <RealMovements products={products} locations={locations} obras={obras.filter((obra) => obra.status === "activa")} onChanged={load} />
+      <RealLoans products={products} locations={locations} obras={obras.filter((obra) => obra.status === "activa")} onChanged={load} />
+      <RealObras obras={obras} onChanged={load} />
+      <RealObraReport obras={obras} products={products} locations={locations} />
       <section className="card real-form"><h2>Catálogos</h2><form onSubmit={addCategory}><label>Nueva categoría<input value={newCategory} onChange={e=>setNewCategory(e.target.value)} /></label><button className="btn">Agregar categoría</button></form><form onSubmit={addUnit}><label>Nueva unidad<input value={newUnit} onChange={e=>setNewUnit(e.target.value)} /></label><label>Símbolo<input value={newSymbol} onChange={e=>setNewSymbol(e.target.value)} /></label><button className="btn">Agregar unidad</button></form></section>
     </main></div>
   </div>;

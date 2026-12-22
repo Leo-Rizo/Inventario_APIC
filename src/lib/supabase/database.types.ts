@@ -84,6 +84,7 @@ export type Database = {
           note: string | null;
           transfer_id: string | null;
           reverses_id: string | null;
+          obra_id: string | null;
           created_at: string;
           created_by: string;
         };
@@ -102,6 +103,19 @@ export type Database = {
           loaned_on: string;
           expected_return_on: string | null;
           note: string | null;
+          obra_id: string | null;
+          created_by: string | null;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      obras: {
+        Row: {
+          id: string;
+          name: string;
+          status: "activa" | "cerrada";
+          created_at: string;
           created_by: string | null;
         };
         Insert: never;
@@ -148,8 +162,16 @@ export type Database = {
         Returns: string;
       };
       register_stock_movement: {
-        Args: { p_product: string; p_location: string; p_kind: "entrada" | "salida"; p_quantity: number; p_reason: string | null; p_note: string | null };
+        Args: { p_product: string; p_location: string; p_kind: "entrada" | "salida"; p_quantity: number; p_reason: string | null; p_note: string | null; p_obra?: string | null };
         Returns: string;
+      };
+      create_obra: {
+        Args: { p_name: string };
+        Returns: string;
+      };
+      set_obra_status: {
+        Args: { p_obra: string; p_status: "activa" | "cerrada" };
+        Returns: undefined;
       };
       transfer_stock: {
         Args: { p_product: string; p_from: string; p_to: string; p_quantity: number; p_note: string | null };
@@ -159,12 +181,12 @@ export type Database = {
         Args: { p_movement: string; p_note: string };
         Returns: string;
       };
-      create_loan: {
-        Args: { p_product: string; p_location: string; p_responsible: string; p_destination: string; p_quantity: number; p_expected_return_on: string | null; p_note: string | null };
-        Returns: string;
-      };
       return_loan: {
         Args: { p_loan: string; p_quantity: number; p_note: string | null };
+        Returns: string;
+      };
+      create_loan: {
+        Args: { p_product: string; p_location: string; p_responsible: string; p_destination: string; p_quantity: number; p_expected_return_on: string | null; p_note: string | null; p_obra?: string | null };
         Returns: string;
       };
     };

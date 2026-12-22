@@ -289,3 +289,30 @@ Vista móvil: pendiente de despliegue.
 Nota de permisos: los permisos de QA para tablas nuevas vienen de valores por defecto. La migración añade `grant select` explícito a `loans` y `loan_returns` para `authenticated` y revoca a `anon`, porque producción no concede acceso automático a tablas nuevas. La prueba de interfaz se hizo antes de añadir esa línea; la suite final sí se ejecutó con ella.
 
 Pendiente antes de producción: decidir sobre `PRUEBA SINTETICA F3R3` y revisar que la app de producción funcione con la nueva validación de stock.
+
+## F7 — obras y reportes (primer bloque)
+
+Estado: implementado y probado en QA. No aplicado a producción. Sin commit. Quedan fuera de este bloque el dashboard, las alertas y la exportación en PDF.
+
+Diseño:
+- `obras` tiene estado `activa` o `cerrada`. Solo se escribe mediante `create_obra` y `set_obra_status`; RLS cierra la escritura directa y usa el gate de contraseña.
+- Salidas, entradas y préstamos aceptan una obra opcional, que debe estar activa. Las correcciones heredan la obra del movimiento original.
+- Las transferencias no aceptan obra: `transfer_stock` no tiene ese parámetro. Esta limitación queda explícita en la interfaz.
+- `register_stock_movement` y `create_loan` cambian de firma (agregan `p_obra` opcional); sus versiones anteriores se eliminan. `reverse_stock_movement` ahora copia la obra.
+
+Cambios:
+- `supabase/migrations/20261225100000_f7_obras.sql` (sin commit).
+- `src/components/real-obras.tsx`: alta y cierre o reactivación de obras.
+- `src/components/real-obra-report.tsx`: reporte por obra con rango de fechas, pendientes de devolución y exportación CSV (con protección contra fórmulas y BOM para Excel).
+- `src/components/real-movements.tsx` y `real-loans.tsx`: selector de obra activa.
+- `src/components/real-inventory.tsx`: carga de obras y montaje de las nuevas secciones.
+- `src/lib/supabase/database.types.ts`: tabla `obras`, columnas `obra_id`, funciones nuevas y firmas actualizadas.
+
+Verificación en QA:
+- Suite completa: 85 de 85 PASS (65 previas y 20 de F7). Cubre: alta válida, duplicado sin distinguir mayúsculas ni espacios, nombre vacío, usuario inactivo, inserción directa, gate, salida asignada, obra inexistente, estado inválido, cierre de obra, salida y préstamo a obra cerrada, herencia en corrección, conteo del reporte, lectura por usuario activo e inactivo.
+- `npm run typecheck` y `npm run lint` pasan.
+- Interfaz contra QA: alta de "Obra Prueba UI"; salida de 0.25 de QA-fijo en Oficina asignada a esa obra; reporte de la obra con una fila (-0.25, "Uso UI F7"). El selector de movimientos solo muestra obras activas.
+
+No verificado: la descarga del CSV en el navegador de prueba (el botón existe, pero no se comprobó el contenido del archivo); el cierre de obras desde la interfaz (se probó en la base, no en pantalla); la vista móvil.
+
+Pendiente antes de producción: revisar que la nueva firma de `register_stock_movement` y `create_loan` no rompa llamadas existentes en producción; aplicar solo con autorización explícita.
