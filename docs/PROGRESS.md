@@ -415,3 +415,24 @@ Pendiente:
 - La app de producción no está desplegada; no se probó contra producción. Las firmas antiguas de `register_stock_movement` y `create_loan` fueron eliminadas, así que cualquier llamada que las use fallará.
 - Interfaz de F6 y F7 y navegación: vista móvil pendiente de despliegue.
 - Riesgo abierto: la clave de servicio se decidió dejar para después y debe reemplazarse antes de producción.
+
+## F8 — QR (QA)
+
+Estado: implementado y probado en pantalla contra QA. Sin cambios de base de datos. No aplicado a producción. Sin commit.
+
+Cambios:
+- Dependencias nuevas: `qrcode` (generación en el navegador) y `@types/qrcode`. No se envían datos a servicios externos.
+- `src/components/real-qr.tsx`: genera el QR del producto con el contenido `APIC:<ID APIC>` y lo muestra con su código. Si falla, muestra un aviso y el producto sigue disponible. Función `codeFromQr` acepta `APIC:CODIGO` o `CODIGO`.
+- `src/components/real-products.tsx`: el detalle del producto muestra el QR; la barra de búsqueda tiene el campo "Abrir por código QR" que abre el producto por código exacto (Enter). Si no existe, muestra "No hay un producto con el código …".
+
+Principio: el QR es informativo y nunca bloquea entradas, salidas, préstamos ni devoluciones.
+
+Verificación:
+- `npm run typecheck` y `npm run lint` pasan.
+- Prueba en pantalla contra QA (navegador headless, cuenta de prueba): el detalle de APIC-000001 muestra el QR; abrir por `APIC:APIC-000001` abre el producto; un código inexistente muestra el aviso. Captura en `scratchpad\f8-lista.png`.
+
+No hecho en F8:
+- Escaneo con cámara. Requiere un lector (BarcodeDetector o jsQR) que no se añadió; el campo acepta texto o la lectura de un lector USB que escriba el código.
+- Impresión o descarga de etiquetas con QR.
+- Vista móvil, pendiente de despliegue.
+- Pruebas de unidad automatizadas para `codeFromQr`.
