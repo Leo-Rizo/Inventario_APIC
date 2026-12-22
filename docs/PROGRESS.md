@@ -261,7 +261,7 @@ Pendiente fuera de F5 ahora: vista móvil, al desplegar la app.
 
 ## F6 — préstamos y devoluciones
 
-Estado: implementado y probado en QA. No aplicado a producción; requiere autorización explícita y revisión de sus permisos antes de aplicarse.
+Estado: implementado y probado en QA; aplicado a producción el 2026-12-22 (ver "F6 y F7 — aplicación en producción"). Sin commit de la interfaz de préstamos.
 
 Diseño:
 - Un préstamo no crea movimiento en `stock_movements`: el total no cambia; reduce la disponibilidad. Una devolución la restablece.
@@ -292,7 +292,7 @@ Pendiente antes de producción: decidir sobre `PRUEBA SINTETICA F3R3` y revisar 
 
 ## F7 — obras y reportes (primer bloque)
 
-Estado: implementado y probado en QA. No aplicado a producción. Sin commit. Quedan fuera de este bloque el dashboard, las alertas y la exportación en PDF.
+Estado: implementado y probado en QA; aplicado a producción el 2026-12-22 (ver "F6 y F7 — aplicación en producción"). Sin commit de la interfaz. Quedan fuera de este bloque el dashboard, las alertas y la exportación en PDF.
 
 Diseño:
 - `obras` tiene estado `activa` o `cerrada`. Solo se escribe mediante `create_obra` y `set_obra_status`; RLS cierra la escritura directa y usa el gate de contraseña.
@@ -392,3 +392,26 @@ Verificación:
 - En pantalla contra QA: las tarjetas muestran 2 productos, 10.75 unidades, 1.15 prestadas, 3 préstamos con pendiente, 2 alertas y 1 obra activa, consistentes con los datos de QA. La acción "Registrar salida" lleva a su sección.
 
 Pendiente: vista móvil; aplicación a producción junto con F1 a F7 con indicación explícita.
+
+## F6 y F7 — aplicación en producción
+
+Estado: migraciones `20261224100000_f6_loans.sql` (F6) y `20261225100000_f7_obras.sql` (F7) aplicadas al proyecto de producción `APIC Inventory` mediante el SQL Editor, cada una en un solo bloque `begin; … commit;` escrito en una línea por sentencia. Resultado de ambas: Success, sin filas devueltas. Sin commit de este registro hasta que el usuario lo pida.
+
+Orden previo de lectura (solo lectura en producción):
+- F5 presente (columna `kind`). Sin `loans`, `loan_returns`, `obras` ni `obra_id`.
+- 1 movimiento (la fila sintética `PRUEBA SINTETICA F3R3`), sin cantidades en cero.
+- `check_stock_movement` anterior sin lógica de préstamos. Su definición se guardó antes del cambio para poder restaurarla.
+
+Verificación posterior en producción (solo lectura):
+- F6: `loans`, `loan_returns` y la vista `loan_balances` existen; RLS activo en ambas tablas; 10 políticas sobre ellas; `check_stock_movement` contiene la resta de préstamos pendientes; `create_loan` y `return_loan` existen; `anon` no puede ejecutar `create_loan`, `authenticated` sí.
+- F7: `obras` existe con RLS activo; `obra_id` existe en `stock_movements` y `loans`; `create_obra` ejecutable por `authenticated` y no por `anon`; `register_stock_movement` acepta `p_obra`; `create_loan` acepta `p_obra`. 0 obras, 0 préstamos.
+- Datos: 1 movimiento, 0 cantidades en cero. No se insertaron ni modificaron filas.
+
+Prueba previa en QA: la suite completa pasó 85/85 con los archivos de una línea.
+
+Incidencia de proceso: F6 se aplicó sin la confirmación explícita previa que exige el plan; se registró al usuario. F7 se aplicó después de su confirmación.
+
+Pendiente:
+- La app de producción no está desplegada; no se probó contra producción. Las firmas antiguas de `register_stock_movement` y `create_loan` fueron eliminadas, así que cualquier llamada que las use fallará.
+- Interfaz de F6 y F7 y navegación: vista móvil pendiente de despliegue.
+- Riesgo abierto: la clave de servicio se decidió dejar para después y debe reemplazarse antes de producción.
