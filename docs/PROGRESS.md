@@ -218,3 +218,20 @@ Límites:
 - No se hicieron pruebas funcionales de escritura en producción, por regla del proyecto.
 - El movimiento existente es un dato sintético de la prueba F3-R3 (`PRUEBA SINTETICA F3R3`). Pendiente decidir si se borra; no se tocó.
 - La app de producción no se probó con esta migración; el código actual no inserta movimientos directamente.
+## F5 — confirmación en interfaz contra QA
+
+Estado: PARTIAL. Se probó en la interfaz local conectada solo al proyecto QA.
+
+Probado en la interfaz:
+- Inicio de sesión con usuario activo de QA.
+- Salida con motivo obligatorio: registrada, con su motivo visible y saldo correcto.
+- Transferencia de QA-fijo de Oficina a Bodega por 0,5: se muestran los dos tramos (-0,5 y +0,5) y el total del producto se conserva en 3,75.
+- Historial con correcciones previas, transferencias y motivos visibles.
+
+No probado en la interfaz:
+- Corrección de movimientos: el botón "Corregir" usa `prompt()`, que el navegador integrado no soporta (error en consola). La corrección sí está cubierta por las pruebas de base de datos en QA, pero no desde la interfaz.
+- Mensaje de error de salida sin motivo y vista móvil.
+
+Hallazgo: el uso de `prompt()` para la nota de corrección es frágil; conviene reemplazarlo por un formulario en la interfaz antes de cerrar F5 del todo.
+
+Nota: la instancia de producción de la app local se detuvo sin escrituras. No se hizo ninguna escritura en producción durante esta confirmación.
