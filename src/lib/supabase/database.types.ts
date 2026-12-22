@@ -79,25 +79,16 @@ export type Database = {
           product_id: string;
           location_id: string;
           quantity: number;
+          kind: "entrada" | "salida" | "transferencia" | "compensacion";
+          reason: string | null;
+          note: string | null;
+          transfer_id: string | null;
+          reverses_id: string | null;
           created_at: string;
           created_by: string;
         };
-        Insert: {
-          id?: string;
-          product_id: string;
-          location_id: string;
-          quantity: number;
-          created_at?: string;
-          created_by: string;
-        };
-        Update: {
-          id?: string;
-          product_id?: string;
-          location_id?: string;
-          quantity?: number;
-          created_at?: string;
-          created_by?: string;
-        };
+        Insert: never;
+        Update: never;
         Relationships: [];
       };
     };
@@ -116,6 +107,18 @@ export type Database = {
     Functions: {
       create_product_with_stock: {
         Args: { p_name: string; p_description: string; p_category_id: string | null; p_unit_id: string | null; p_control_type: string; p_minimum_stock: number | null; p_initial: { location_id: string; quantity: number }[] };
+        Returns: string;
+      };
+      register_stock_movement: {
+        Args: { p_product: string; p_location: string; p_kind: "entrada" | "salida"; p_quantity: number; p_reason: string | null; p_note: string | null };
+        Returns: string;
+      };
+      transfer_stock: {
+        Args: { p_product: string; p_from: string; p_to: string; p_quantity: number; p_note: string | null };
+        Returns: string;
+      };
+      reverse_stock_movement: {
+        Args: { p_movement: string; p_note: string };
         Returns: string;
       };
     };

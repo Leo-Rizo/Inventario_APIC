@@ -178,3 +178,26 @@ Límites que siguen abiertos:
 - La subida de foto se probó como metadato en `storage.objects`, no como archivo real por la API de Storage.
 
 Pendiente: decidir si se versiona `supabase/qa/` y el arnés de pruebas (requiere autorización para commit y push).
+## F5 — movimientos e historial
+
+Estado: implementado y verificado en el proyecto de prueba `APIC Inventory QA`. No aplicado a producción; requiere autorización explícita antes de cualquier cambio remoto.
+
+Alcance: entradas, salidas con motivo obligatorio, transferencias que conservan el total, correcciones mediante movimientos compensatorios e historial inmutable. Préstamos y devoluciones quedan para F6.
+
+Cambios:
+- `supabase/migrations/20261223100000_f5_movements_history.sql`: columnas `kind`, `reason`, `note`, `transfer_id` y `reverses_id` en `stock_movements`; restricciones de forma por tipo; índices únicos para evitar doble corrección; política restrictiva que cierra la inserción directa; funciones `register_stock_movement`, `transfer_stock` y `reverse_stock_movement` (SECURITY DEFINER, transaccionales y con candados en orden fijo).
+- `src/components/real-movements.tsx`: formulario de entrada, salida y transferencia, historial de los últimos 200 movimientos y acción de corrección con nota obligatoria.
+- `src/components/real-inventory.tsx`: integra la sección de movimientos.
+- `src/lib/supabase/database.types.ts`: tipos de movimientos y de las tres funciones; `Insert` y `Update` de `stock_movements` quedan en `never`.
+
+Verificaciones:
+- Pruebas en QA: 40 de 40 PASS. Incluye las 20 pruebas previas (la P4 de inserción directa pasó a ser un rechazo) y 20 pruebas nuevas de F5 (F0–F19 más un paso de preparación del gate). Cubren motivo obligatorio, stock negativo, transferencia al mismo lugar, conservación del total, cierre de inserción directa, doble corrección, corrección sin nota, corrección de transferencias y de correcciones, usuarios inactivos y gate.
+- `npm run typecheck`, `npm run lint` y `npm run build` pasan con Node.js 24.24.0.
+- Prueba en navegador contra QA: inicio de sesión, historial con correcciones y transferencias, y registro de una salida con motivo. La salida quedó guardada con su motivo y el saldo cuadra.
+
+Límites y pendientes:
+- Las transferencias no se corrigen pata por pata; la corrección de una transferencia requiere una transferencia inversa, que no está implementada.
+- El historial muestra los últimos 200 movimientos sin paginación y sin nombre de usuario.
+- No se probó en la UI la transferencia ni la corrección (que usa un cuadro de diálogo nativo del navegador) ni la vista móvil.
+- No se probó en la UI el mensaje de salida sin motivo; la regla está verificada en la base.
+- La migración F5 no se ha aplicado a producción. Su aplicación requiere autorización explícita, y antes conviene revisar el historial de migraciones del proyecto.
