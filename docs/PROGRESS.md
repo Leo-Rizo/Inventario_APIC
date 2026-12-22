@@ -61,3 +61,13 @@ Verificaciones remotas: siete columnas nuevas en `products`, ocho políticas de 
 Validaciones locales con Node.js 24.24.0: `npm run build`, `npm run typecheck` y `npm run lint` pasaron. Lint emitió cuatro advertencias sin errores. Playwright registró cinco pruebas aprobadas, incluidas la protección de la ruta real y la ausencia de `/demo` en producción. El proceso de Playwright no cerró por sí solo en Windows y se interrumpió después de mostrar las cinco pruebas aprobadas.
 
 Pendientes de F4: no hay sesión autorizada para probar alta real, persistencia tras recarga, saldos positivos, edición, archivado ni carga y lectura de fotos. El historial de migraciones CLI sigue sin reconciliarse; no ejecutar `db push` antes de resolverlo. Los pendientes de F3 permanecen documentados. F5 requiere autorización aparte.
+
+## F3-R2 — PARTIAL
+
+Se implementaron `/auth/callback`, `/auth/confirm`, `/auth/set-password` y `/auth/forgot-password`. El callback acepta fragmentos de sesión de la plantilla predeterminada, códigos PKCE y `token_hash`, limpia la URL y verifica usuario y membresía activa. El establecimiento usa `auth.updateUser()` tras validar contraseña y sesión. El proxy deja pasar solo callbacks y recuperación sin sesión; el inventario continúa protegido. Enlaces inválidos, expirados o consumidos muestran una salida de recuperación. No se crearon ni eliminaron usuarios. Miguel puede recuperar su cuenta existente desde «Olvidé mi contraseña»; no se reusa su invitación consumida.
+
+Configuración remota comprobada en Supabase: Site URL `http://localhost:3000/auth/callback` y esa misma URL en la lista de retornos permitidos. La plantilla Invite user existente utiliza `{{ .ConfirmationURL }}`. Su edición está deshabilitada sin SMTP propio; el flujo acepta la plantilla actual. No se configuró producción.
+
+Validaciones con Node.js 24.24.0: `npm run build` PASS tras limpiar un bloqueo temporal de OneDrive en `.next`; `npm run typecheck` PASS; `npm run lint` PASS con cuatro advertencias preexistentes; Playwright mostró siete pruebas aprobadas, incluidas las rutas sin sesión, enlace inválido y recuperación. El proceso de Playwright no cerró por sí solo en Windows y se interrumpió tras mostrar los siete resultados. No se usaron enlaces privados, contraseñas ni correos reales en las pruebas.
+
+Pendiente para PASS: completar una aceptación o recuperación real con un miembro activo y verificar el cambio de contraseña y acceso posterior. Requiere que esa persona abra su correo y establezca personalmente la contraseña; esta sesión no dispone de un enlace vigente. Los pendientes previos de F3/F4 siguen vigentes. Siguiente paso: prueba manual del flujo de invitación/recuperación; F5 requiere autorización aparte.

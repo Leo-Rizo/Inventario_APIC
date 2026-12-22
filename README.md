@@ -14,6 +14,8 @@ npm run dev
 
 Completa `.env.local` con la URL y la clave publicable del proyecto APIC. Ese archivo se ignora en Git. Abre [http://localhost:3000](http://localhost:3000). El registro público está deshabilitado y el acceso exige una cuenta invitada con membresía activa en `apic_members`.
 
+Las invitaciones llegan a `http://localhost:3000/auth/callback`. Quien ya haya consumido su enlace puede usar «Olvidé mi contraseña» en el acceso. El servidor local debe estar iniciado al abrir el enlace. La configuración futura de URL pública está documentada en `docs/ARCHITECTURE.md`.
+
 Para revisar las pantallas sin iniciar sesión durante el desarrollo, abre [http://localhost:3000/demo](http://localhost:3000/demo). Esta ruta solo existe en `npm run dev`, usa exclusivamente datos sintéticos y no concede acceso a Supabase. En compilaciones de producción responde 404.
 
 Valida con `npm run build`, `npm run typecheck`, `npm run lint` y `npm run test:e2e`. Playwright utiliza Chrome instalado en Windows y un servidor local en el puerto 3200.

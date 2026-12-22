@@ -4,7 +4,8 @@ import type { Database } from "@/lib/supabase/database.types";
 import { supabaseConfig } from "@/lib/supabase/config";
 
 export async function proxy(request: NextRequest) {
-  if (request.nextUrl.pathname === "/demo") {
+  const path = request.nextUrl.pathname;
+  if (path === "/demo" || path === "/auth/callback" || path === "/auth/confirm") {
     return NextResponse.next({ request });
   }
   let response = NextResponse.next({ request });
@@ -26,7 +27,7 @@ export async function proxy(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user && request.nextUrl.pathname !== "/login") {
+  if (!user && path !== "/login" && path !== "/auth/forgot-password") {
     const destination = request.nextUrl.clone();
     destination.pathname = "/login";
     destination.search = "";

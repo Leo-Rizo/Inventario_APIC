@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Moon, Sun } from "lucide-react";
@@ -15,6 +15,12 @@ export default function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    const fragment = new URLSearchParams(window.location.hash.slice(1));
+    if (fragment.has("access_token") || fragment.has("error")) {
+      window.location.replace(`/auth/callback${window.location.hash}`);
+    }
+  }, []);
   async function signIn(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
@@ -97,6 +103,7 @@ export default function LoginForm() {
             <button className="btn primary" disabled={busy}>
               {busy ? "Ingresando..." : "Ingresar"} <ArrowRight size={18} />
             </button>
+            <Link className="plain" href="/auth/forgot-password">Olvidé mi contraseña</Link>
             {process.env.NODE_ENV === "development" && (
               <Link className="plain" href="/demo">Explorar demostración local</Link>
             )}

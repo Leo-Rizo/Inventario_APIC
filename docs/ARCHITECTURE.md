@@ -18,6 +18,14 @@ El destino actual de las invitaciones es `http://localhost:3000`. Antes de ofrec
 
 El logo original permanece en `public/branding/apic-logo.png` sin modificaciones.
 
+## F3-R2: invitaciones y recuperación
+
+La plantilla de invitación predeterminada de Supabase usa `{{ .ConfirmationURL }}`. En el proyecto APIC, la Site URL y la URL de retorno permitida son `http://localhost:3000/auth/callback`. El callback acepta el fragmento de sesión de la plantilla actual, códigos PKCE y `token_hash`; elimina credenciales de la URL antes de verificarlas. `/auth/confirm` admite una plantilla futura con `{{ .TokenHash }}` y `type=invite` o `type=recovery`. La personalización de plantillas está deshabilitada en el plan/configuración actual hasta habilitar SMTP propio.
+
+El proxy permite `/auth/callback`, `/auth/confirm` y `/auth/forgot-password` sin sesión; `/auth/set-password` y el inventario exigen sesión. La página de contraseña comprueba membresía activa antes de `auth.updateUser()`. Los enlaces inválidos, expirados o ya utilizados llevan a recuperación; esta utiliza `resetPasswordForEmail` y no crea cuentas ni revela si el correo existe. Para Miguel, cuya invitación ya fue consumida, se debe solicitar un enlace desde «Olvidé mi contraseña» con su cuenta existente. Si no llega o su membresía no está activa, un administrador debe revisar la cuenta y el límite de correo sin duplicar al usuario.
+
+Cuando exista una URL pública, configurar en Supabase Auth la Site URL y permitir `https://<dominio>/auth/callback`; actualizar allí las plantillas y `redirectTo` según el dominio. Verificar el flujo real con un invitado activo antes de usarlo en producción. No se han configurado redirecciones de producción ni desplegado la aplicación.
+
 ## F4
 
 La ruta protegida `/` usa consultas reales a Supabase para productos, catálogos, existencias y fotografías. La ruta `/demo` conserva datos sintéticos y solo está disponible en desarrollo. El alta de producto y cantidades iniciales se ejecuta en una única función SQL transaccional. `inventory_balances` calcula el saldo por producto y ubicación a partir del historial de movimientos. Las fotografías se comprimen en el navegador y se guardan en el bucket privado con metadatos de portada.

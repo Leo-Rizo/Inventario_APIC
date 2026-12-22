@@ -1,0 +1,12 @@
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { hasActiveMembership } from "@/lib/supabase/active-member";
+import SetPasswordForm from "./set-password-form";
+
+export default async function SetPasswordPage() {
+  const supabase = await createClient();
+  const { data: { user }, error } = await supabase.auth.getUser();
+  if (error || !user) redirect("/login");
+  if (!(await hasActiveMembership(supabase, user.id))) redirect("/login?denied=1");
+  return <SetPasswordForm />;
+}
