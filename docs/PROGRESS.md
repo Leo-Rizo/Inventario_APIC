@@ -201,3 +201,20 @@ Límites y pendientes:
 - No se probó en la UI la transferencia ni la corrección (que usa un cuadro de diálogo nativo del navegador) ni la vista móvil.
 - No se probó en la UI el mensaje de salida sin motivo; la regla está verificada en la base.
 - La migración F5 no se ha aplicado a producción. Su aplicación requiere autorización explícita, y antes conviene revisar el historial de migraciones del proyecto.
+## F5 — aplicación en producción
+
+Estado: migración `20261223100000_f5_movements_history.sql` aplicada en el proyecto de producción `APIC Inventory` mediante el SQL Editor, en un solo bloque `begin; … commit;`. Resultado: Success, sin filas devueltas.
+
+Verificación en solo lectura, después de aplicar:
+- Columnas `kind`, `reason`, `note`, `transfer_id` y `reverses_id` presentes en `stock_movements`: 5 de 5.
+- Restricción `stock_movements_shape_check` presente.
+- Política restrictiva `apic_f5_no_direct_insert` (INSERT) presente.
+- Funciones `register_stock_movement`, `transfer_stock` y `reverse_stock_movement`: ejecutables por `authenticated` y no por `anon`.
+- Definiciones de funciones comparadas con QA mediante hash de texto sin espacios: coinciden en las tres.
+- Movimientos existentes: 1, con cantidad positiva; ninguno rompe las nuevas restricciones.
+
+Límites:
+- El SQL se escribió en el editor del navegador en líneas separadas, sin el encabezado de comentarios del archivo ni los saltos de línea dentro de las funciones. La equivalencia se verificó por hash sin espacios, no por bytes exactos.
+- No se hicieron pruebas funcionales de escritura en producción, por regla del proyecto.
+- El movimiento existente es un dato sintético de la prueba F3-R3 (`PRUEBA SINTETICA F3R3`). Pendiente decidir si se borra; no se tocó.
+- La app de producción no se probó con esta migración; el código actual no inserta movimientos directamente.
