@@ -245,3 +245,16 @@ Verificación:
 - En la base de QA: saldo de QA-fijo 4,000 (3,75 + 0,25) y una sola corrección para la salida.
 
 Pendiente: la validación con nota vacía depende del atributo `required` del navegador; no se probó en pantalla.
+## F5 — pendientes de interfaz cerrados en QA
+
+Estado: PASS para lo probado en escritorio; la vista móvil queda pendiente hasta desplegar la app.
+
+Probado en la interfaz local conectada solo a QA:
+- Salida sin motivo: se rechaza con "La salida requiere ubicación de origen y motivo." y no se crea movimiento.
+- Corrección con nota de solo espacios: se rechaza con "La corrección requiere una nota." y no se crea movimiento.
+- Corrección con nota vacía: el atributo `required` impide enviar; el formulario se mantiene abierto y no se crea movimiento.
+- Cancelar la corrección cierra el formulario sin registrar nada.
+
+Verificación en base QA: el conteo de movimientos fue 11 antes y después del intento con nota vacía; sin cambios.
+
+Pendiente fuera de F5 ahora: vista móvil, al desplegar la app.
