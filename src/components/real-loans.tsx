@@ -33,7 +33,7 @@ function isValidAmount(amount: number) {
   return Number.isFinite(amount) && amount > 0 && Math.round(amount * 1000) === amount * 1000;
 }
 
-export default function RealLoans({ products, locations, obras, onChanged }: { products: Product[]; locations: Location[]; obras: Obra[]; onChanged: () => Promise<void> }) {
+export default function RealLoans({ mode, products, locations, obras, onChanged }: { mode: "prestamo" | "devolucion"; products: Product[]; locations: Location[]; obras: Obra[]; onChanged: () => Promise<void> }) {
   const [loans, setLoans] = useState<Loan[]>([]);
   const [returns, setReturns] = useState<LoanReturn[]>([]);
   const [productId, setProductId] = useState("");
@@ -127,10 +127,13 @@ export default function RealLoans({ products, locations, obras, onChanged }: { p
     setBusy(false);
   }
 
+  // En devoluciones solo se listan los préstamos con pendiente.
+  const shown = mode === "devolucion" ? loans.filter((loan) => outstanding(loan) > 0) : loans;
+
   return <section className="card real-form real-loans">
-    <h2>Préstamos</h2>
+    <h2>{mode === "prestamo" ? "Registrar préstamo" : "Devoluciones pendientes"}</h2>
     {notice && <div className="alert" role="status">{notice}</div>}{error && <div className="alert failure" role="alert">{error}</div>}
-    <form onSubmit={submitLoan}>
+    {mode === "prestamo" && <form onSubmit={submitLoan}>
       <label>Producto
         <select value={productId} onChange={(e) => setProductId(e.target.value)}>
           <option value="">Selecciona un producto</option>
@@ -153,11 +156,11 @@ export default function RealLoans({ products, locations, obras, onChanged }: { p
       </label>
       <label>Observaciones opcionales<input value={note} onChange={(e) => setNote(e.target.value)} /></label>
       <button className="btn primary" disabled={busy}>{busy ? "Registrando..." : "Registrar préstamo"}</button>
-    </form>
+    </form>}
 
-    <h3>Préstamos registrados</h3>
-    {loans.length === 0 ? <p>Aún no hay préstamos registrados.</p> : <ul className="movement-history">
-      {loans.map((loan) => {
+    <h3>{mode === "prestamo" ? "Préstamos registrados" : "Préstamos con pendiente"}</h3>
+    {shown.length === 0 ? <p>{mode === "prestamo" ? "Aún no hay préstamos registrados." : "No hay devoluciones pendientes."}</p> : <ul className="movement-history">
+      {shown.map((loan) => {
         const pending = outstanding(loan);
         const closed = pending <= 0;
         return <li key={loan.id} className="detail-row">

@@ -357,3 +357,38 @@ No verificado:
 - Vista móvil, pendiente de despliegue.
 
 Nota: las pruebas de descarga dejaron archivos CSV con datos sintéticos de QA en la carpeta de descargas del navegador de prueba; pueden borrarse.
+
+## Navegación de la demostración en la app real (QA)
+
+Estado: implementado y probado en QA. No aplicado a producción. Sin commit. Autorizado por el usuario para QA; la aplicación a producción queda pendiente de su indicación, junto con F1 a F7.
+
+Cambios:
+- `src/components/real-inventory.tsx`: shell con la barra lateral de la demostración (General, Operaciones y Gestión, con las once secciones) y la sección activa. Carga los datos una sola vez y los pasa a cada sección.
+- `src/components/real-products.tsx`: sección Inventario (búsqueda, ficha, alta, edición, archivado y fotos), movida desde la pantalla principal sin cambios de lógica.
+- `src/components/real-catalogs.tsx`: sección Categorías y unidades.
+- `src/components/real-movements.tsx`: modo por sección. Entradas, Salidas y Transferencias muestran solo su formulario; Historial muestra solo la lista.
+- `src/components/real-loans.tsx`: modo por sección. Préstamos muestra el formulario y la lista; Devoluciones muestra solo los préstamos con pendiente.
+- Reportes muestra existencias por categoría y el reporte por obra. Inicio muestra el resumen y las acciones rápidas.
+
+Verificación:
+- `npm run typecheck` y `npm run lint` pasan.
+- En pantalla contra QA: las once secciones cargan con su título y sus formularios. Devoluciones lista tres préstamos pendientes y ninguno "Devuelto".
+
+Pendiente:
+- La demostración tiene tarjetas con íconos y cifras grandes en el panel; el panel real todavía usa filas compactas. Falta igualar ese diseño.
+- Vista móvil de la nueva navegación, pendiente del despliegue.
+- Aplicación a producción: solo con indicación explícita, junto con F1 a F7.
+
+## Panel con el diseño de la demostración (QA)
+
+Estado: implementado y probado en pantalla contra QA. No aplicado a producción. Sin commit.
+
+Cambios:
+- `src/components/real-dashboard.tsx`: cuatro tarjetas de métricas (productos activos, unidades disponibles, unidades prestadas, alertas), acciones rápidas con íconos, distribución por ubicación con barras, y lista de alertas. Usa las mismas clases que la demostración.
+- `src/components/real-inventory.tsx`: el panel recibe las ubicaciones y la navegación; las acciones rápidas salen del shell.
+
+Verificación:
+- `npm run typecheck` y `npm run lint` pasan.
+- En pantalla contra QA: las tarjetas muestran 2 productos, 10.75 unidades, 1.15 prestadas, 3 préstamos con pendiente, 2 alertas y 1 obra activa, consistentes con los datos de QA. La acción "Registrar salida" lleva a su sección.
+
+Pendiente: vista móvil; aplicación a producción junto con F1 a F7 con indicación explícita.

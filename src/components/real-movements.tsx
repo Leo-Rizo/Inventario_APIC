@@ -37,10 +37,11 @@ function friendly(message: string) {
   return messages[message] ?? message;
 }
 
-export default function RealMovements({ products, locations, obras, onChanged }: { products: Product[]; locations: Location[]; obras: Obra[]; onChanged: () => Promise<void> }) {
+export default function RealMovements({ mode, products, locations, obras, onChanged }: { mode: Kind | "historial"; products: Product[]; locations: Location[]; obras: Obra[]; onChanged: () => Promise<void> }) {
   const [history, setHistory] = useState<Movement[]>([]);
   const [reversed, setReversed] = useState<Set<string>>(new Set());
-  const [kind, setKind] = useState<Kind>("entrada");
+  // En cada sección el tipo es fijo; en historial no hay formulario.
+  const kind: Kind | null = mode === "historial" ? null : mode;
   const [productId, setProductId] = useState("");
   const [fromId, setFromId] = useState("");
   const [toId, setToId] = useState("");
@@ -75,6 +76,7 @@ export default function RealMovements({ products, locations, obras, onChanged }:
 
   async function submit(event: React.FormEvent) {
     event.preventDefault(); setError(""); setNotice("");
+    if (!kind) return;
     const amount = Number(quantity);
     if (!productId) return setError("Selecciona un producto.");
     if (!quantity || !Number.isFinite(amount) || amount <= 0 || Math.round(amount * 1000) !== amount * 1000) return setError("La cantidad debe ser positiva y tener hasta tres decimales.");
@@ -117,12 +119,7 @@ export default function RealMovements({ products, locations, obras, onChanged }:
   return <section className="card real-form real-movements">
     <h2>Movimientos</h2>
     {notice && <div className="alert" role="status">{notice}</div>}{error && <div className="alert failure" role="alert">{error}</div>}
-    <form onSubmit={submit}>
-      <label>Tipo
-        <select value={kind} onChange={(e) => { setKind(e.target.value as Kind); setFromId(""); setToId(""); }}>
-          <option value="entrada">Entrada</option><option value="salida">Salida</option><option value="transferencia">Transferencia</option>
-        </select>
-      </label>
+    {kind && <form onSubmit={submit}>
       <label>Producto
         <select value={productId} onChange={(e) => setProductId(e.target.value)}>
           <option value="">Selecciona un producto</option>
@@ -148,7 +145,7 @@ export default function RealMovements({ products, locations, obras, onChanged }:
       </label>}
       <label>Observaciones opcionales<input value={note} onChange={(e) => setNote(e.target.value)} /></label>
       <button className="btn primary" disabled={busy}>{busy ? "Registrando..." : "Registrar movimiento"}</button>
-    </form>
+    </form>}
 
     <h3>Historial</h3>
     {history.length === 0 ? <p>Aún no hay movimientos registrados.</p> : <ul className="movement-history">
