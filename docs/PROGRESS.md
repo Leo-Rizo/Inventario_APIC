@@ -316,3 +316,24 @@ Verificación en QA:
 No verificado: la descarga del CSV en el navegador de prueba (el botón existe, pero no se comprobó el contenido del archivo); el cierre de obras desde la interfaz (se probó en la base, no en pantalla); la vista móvil.
 
 Pendiente antes de producción: revisar que la nueva firma de `register_stock_movement` y `create_loan` no rompa llamadas existentes en producción; aplicar solo con autorización explícita.
+
+## F7 — dashboard y alertas (segundo bloque)
+
+Estado: implementado y probado en pantalla contra QA. Sin cambios de base de datos: el resumen y las alertas se calculan en el cliente a partir de datos que ya filtra RLS. No aplicado a producción. Sin commit.
+
+Cambios:
+- `src/lib/inventory/alerts.ts`: funciones puras para stock bajo (producto activo con mínimo mayor que el total) y préstamos vencidos (fecha de devolución anterior a hoy y pendiente mayor que cero).
+- `src/components/real-dashboard.tsx`: resumen con productos activos, unidades en existencia, prestado, préstamos con pendiente y obras activas, más la lista de alertas. Lee préstamos y devoluciones y se actualiza en cada recarga del inventario.
+- `src/components/real-inventory.tsx`: el resumen aparece arriba de la lista de productos.
+
+Verificación:
+- `npm run typecheck` y `npm run lint` pasan.
+- Pantalla contra QA: un préstamo con devolución al 2026-01-10 mostró "Préstamo vencido" con pendiente 0.1; QA-fijo con mínimo 100 y total 7.25 mostró "Stock bajo". El contador de alertas pasó de 0 a 2.
+
+Limitaciones:
+- Las alertas no se guardan ni se envían por correo o notificación: solo se ven al abrir el inventario.
+- El cálculo de vencimiento usa la fecha local del navegador.
+- Se cambió el mínimo de QA-fijo a 100 en la base de QA para la prueba; es un dato de prueba.
+- Vista móvil pendiente de despliegue.
+
+Pendiente de F7: exportación a PDF y verificación del contenido del CSV.
