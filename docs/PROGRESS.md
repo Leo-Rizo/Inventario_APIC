@@ -436,3 +436,25 @@ No hecho en F8:
 - Impresión o descarga de etiquetas con QR.
 - Vista móvil, pendiente de despliegue.
 - Pruebas de unidad automatizadas para `codeFromQr`.
+
+## F9 — PWA (primer bloque, antes del despliegue)
+
+Estado: implementado; `typecheck`, `lint` y `npm run build` pasan. Sin cambios de base de datos. Sin commit. El despliegue en Vercel sigue pendiente de confirmación.
+
+Cambios:
+- `src/app/manifest.ts`: manifest instalable (nombre "Inventario APIC", colores `#294260` y `#F7F7F7`, modo standalone). No contiene datos.
+- `public/icons/icon-192.png` e `icon-512.png`: íconos cuadrados generados a partir del logo sobre fondo `#F7F7F7`. El archivo original `public/branding/apic-logo.png` no se modificó.
+- `public/sw.js`: service worker mínimo que cumple el requisito de instalación y no guarda caché: toda petición va a la red. No se almacenan datos de inventario ni sesiones. V1 no admite escrituras sin conexión.
+- `src/components/pwa-register.tsx`: registra el service worker solo en producción.
+- `src/app/layout.tsx`: enlaza manifest, íconos y color de tema.
+- `src/proxy.ts`: excluye del control de sesión `manifest.webmanifest`, `sw.js` e `icons/`. Estos archivos no contienen datos. El resto de rutas sigue protegido.
+
+Verificación:
+- `npm run typecheck`, `npm run lint` y `npm run build` pasan.
+- En el servidor local: manifest, service worker, íconos y logo responden 200; la página enlaza manifest e íconos.
+
+No verificado:
+- Instalación real en Chrome o Android y el aviso de instalación.
+- Vista móvil.
+
+Pendiente antes de Vercel: decisión sobre `SUPABASE_SERVICE_ROLE_KEY` en el host y confirmación del cambio de URLs de Auth en Supabase.

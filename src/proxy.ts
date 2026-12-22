@@ -44,5 +44,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|branding/).*)"],
+  // Archivos públicos de la PWA (manifest, service worker e íconos) no contienen datos.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|branding/|icons/|manifest.webmanifest|sw.js).*)"],
 };
