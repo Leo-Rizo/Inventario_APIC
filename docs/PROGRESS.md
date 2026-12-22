@@ -121,3 +121,60 @@ Pendiente: que cada usuario cambie su contraseña al primer acceso, y validar el
 Miguel y leonardo completaron el cambio de contraseña (verificado en solo lectura: `password_reset_required=false`, `apic_managed_account=true`, membresía activa). Pablo, daniel, nicolas y andy siguen con cambio obligatorio pendiente y membresía activa. Hasta que cada uno cambie su contraseña, su cuenta no puede usar operaciones directas ni la aplicación.
 
 Pendiente: validar el acceso de cada usuario tras su cambio; escrituras y RLS en un proyecto de prueba desechable; riesgo abierto de la clave service_role antes de producción.
+
+## F4 — pruebas de escritura y RLS en proyecto de prueba
+
+Resultado: PARTIAL. Se ejecutaron 20 de 20 pruebas, todas con PASS, en el proyecto de prueba `APIC Inventory QA` (ref `uxnrillkrbptnrknclld`, plan gratuito, vacío). Producción (`fxmjnaegvyctpqgyljdk`) no se modificó.
+
+Pruebas:
+- Positivas (P1–P7): miembro activo lee productos y ubicaciones; crea producto con stock inicial decimal con `create_product_with_stock`; registra movimiento con 3 decimales; registra metadato de foto; sube metadato al bucket privado `product-images`; saldos visibles por ubicación.
+- Negativas (N1–N11): inactivo no crea productos, no lee productos y no sube fotos; externo no crea ubicaciones; gate bloquea alta de producto, lectura de productos y categorías; stock negativo rechazado (`Insufficient stock`); movimientos no se modifican ni borran; código APIC inmutable.
+- Gate (C1–C2): al cambiar `password_reset_required` a `false`, el usuario puede crear categorías.
+
+Límites de esta prueba:
+- La base pre-F3 es una reconstrucción (`supabase/qa/00_baseline_pre_f3.sql`), no una copia exacta de producción.
+- Las migraciones se aplicaron como transcripción del contenido, no pegando los archivos del repositorio, porque el portapapeles no llegó al editor. Puede haber diferencias con `supabase/migrations/`. Incluí un `product_photos_delete` en `storage.objects` que no verifiqué contra el archivo del repositorio.
+- El trigger `check_stock_before_insert` se reconstruyó con la misma lógica; la definición real de producción no está en el repositorio.
+- Se agregaron los GRANT estándar de Supabase a `authenticated` en el proyecto de prueba, porque al crearlo se desactivó la opción de auto-grant. Una primera corrida dio falsos positivos por `permission denied` y se descartó.
+- La subida de foto se probó como metadato en `storage.objects`, sin archivo real por la API de Storage.
+
+Pendiente: repetir la prueba con los archivos exactos del repositorio, y decidir si se versiona `supabase/qa/` (requiere autorización para commit y push).
+## F4 — repetición de pruebas de escritura y RLS con migraciones del repositorio
+
+Resultado: PARTIAL. Las 20 pruebas pasaron (20/20) en `APIC Inventory QA` (ref `uxnrillkrbptnrknclld`). Producción no se tocó.
+
+Cambios respecto de la corrida anterior:
+- Se reinició el esquema `public` de QA y se borraron los usuarios sintéticos `@apic.invalid` y el bucket `product-images`. Solo QA.
+- El baseline, la migración de gate, F4 y la migración de miembros activos se transcribieron del contenido de `supabase/qa/00_baseline_pre_f3.sql` y de `supabase/migrations/`, con verificación de lectura. No se pegó desde el archivo porque el portapapeles no llega al editor del navegador.
+- Un `)` suelto insertado por el editor causó un error de sintaxis antes de ejecutar; se corrigió y el script se ejecutó completo.
+- Las pruebas negativas ahora fallan por la razón esperada (RLS, gate, stock insuficiente, inmutabilidad). Verificado con el detalle de cada prueba.
+
+Límites que siguen abiertos:
+- La copia no está verificada byte a byte contra los archivos del repositorio.
+- La base pre-F3 y el trigger `check_stock_before_insert` son reconstrucciones.
+- Los GRANT de QA son los por defecto de Supabase, no necesariamente los de producción.
+- La foto se probó como metadato en `storage.objects`, sin archivo real por la API de Storage.
+
+Pendiente: ejecutar los archivos del repositorio sin transcripción (por ejemplo, con la CLI contra QA) y decidir si se versiona `supabase/qa/` (requiere autorización para commit y push).
+## F4 y F3-R3 — validación de escritura y RLS con archivos exactos del repositorio
+
+Resultado: PASS para el alcance de escritura y RLS de F4 y del gate F3-R3, con los límites indicados abajo. Proyecto: `APIC Inventory QA` (ref `uxnrillkrbptnrknclld`). Producción no se modificó; solo se hicieron consultas de lectura.
+
+Cómo se ejecutó:
+- Conexión con `pg` (Node 24 del proyecto, instalado en una carpeta temporal fuera del repositorio) usando una contraseña de base de datos de QA restablecida para esta prueba y guardada fuera del repositorio.
+- Reinicio del esquema `public` de QA, luego aplicación en orden de los bytes exactos de: `supabase/qa/00_baseline_pre_f3.sql`, `20261221212151_apic_active_members_and_private_photos.sql`, `20261222210000_f4_products_inventory.sql` y `20261222220000_f3r3_password_gate.sql`.
+- Función `check_stock_movement` igual a la definición de producción (leída en solo lectura), con `SET search_path TO ''`. Trigger `check_stock_before_insert` igual al de producción.
+- GRANT para `authenticated` iguales a los observados en producción (solo lectura de `information_schema.role_table_grants`).
+
+Resultado: 20/20 PASS. Detalle de cada prueba en la consulta de `public.qa_results` de la corrida.
+
+Cambio respecto a la corrida anterior:
+- N3 (externo no crea ubicación) ahora falla por `permission denied for table locations`, porque en producción `authenticated` no tiene INSERT en `locations`. El rechazo viene del GRANT; el RLS no se evalúa en esa prueba.
+
+Límites que siguen abiertos:
+- Las pruebas N9 y N10 (modificar y borrar movimientos) se ejecutan como `postgres` para probar el trigger de inmutabilidad. No se probó si `authenticated` puede intentar UPDATE o DELETE sobre `stock_movements`, porque producción no le concede esos privilegios.
+- La base pre-F3 (`supabase/qa/00_baseline_pre_f3.sql`) es una reconstrucción a partir de políticas y columnas leídas en producción; no es una copia de DDL.
+- Privilegios de `anon` no se compararon con producción.
+- La subida de foto se probó como metadato en `storage.objects`, no como archivo real por la API de Storage.
+
+Pendiente: decidir si se versiona `supabase/qa/` y el arnés de pruebas (requiere autorización para commit y push).
