@@ -8,5 +8,5 @@ export default async function SetPasswordPage() {
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) redirect("/login");
   if (!(await hasActiveMembership(supabase, user.id))) redirect("/login?denied=1");
-  return <SetPasswordForm />;
+  return <SetPasswordForm required={user.app_metadata.password_reset_required === true} />;
 }

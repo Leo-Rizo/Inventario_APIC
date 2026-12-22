@@ -19,11 +19,11 @@ test("sin sesión redirige al login y no expone la aplicación", async ({
 
 test("credenciales inválidas son rechazadas", async ({ page }) => {
   await page.goto("/login");
-  await page.getByLabel("Correo electrónico").fill("nadie@example.invalid");
+  await page.getByLabel("Usuario").fill("miguel");
   await page.getByLabel("Contraseña").fill("ClaveDePruebaIncorrecta123!");
   await page.getByRole("button", { name: "Ingresar" }).click();
   await expect(page.locator(".alert.failure")).toContainText(
-    "No se pudo iniciar sesión",
+    "Usuario o contraseña incorrectos",
   );
   await expect(page).toHaveURL(/\/login$/);
 });

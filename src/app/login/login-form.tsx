@@ -1,28 +1,25 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Moon, Sun } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { internalEmail } from "@/lib/auth/username";
 
 export default function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
   const [dark, setDark] = useState(false);
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    const fragment = new URLSearchParams(window.location.hash.slice(1));
-    if (fragment.has("access_token") || fragment.has("error")) {
-      window.location.replace(`/auth/callback${window.location.hash}`);
-    }
-  }, []);
   async function signIn(event: React.FormEvent) {
     event.preventDefault();
+    const email = internalEmail(username);
+    if (!email) { setError("Usuario o contraseña incorrectos."); return; }
     setBusy(true);
     setError("");
     const result = await createClient().auth.signInWithPassword({
@@ -31,7 +28,12 @@ export default function LoginForm() {
     });
     setBusy(false);
     if (result.error) {
-      setError("No se pudo iniciar sesión. Revisa tus datos de acceso.");
+      setError("Usuario o contraseña incorrectos.");
+      return;
+    }
+    if (result.data.user?.app_metadata.password_reset_required === true) {
+      router.replace("/auth/set-password");
+      router.refresh();
       return;
     }
     router.replace("/");
@@ -80,14 +82,14 @@ export default function LoginForm() {
               </div>
             )}
             <label>
-              Correo electrónico
+              Usuario
               <input
-                type="email"
-                autoComplete="email"
+                type="text"
+                autoComplete="username"
                 required
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="tu.correo@ejemplo.com"
+                value={username}
+                onChange={(event) => setUsername(event.target.value)}
+                placeholder="Tu usuario APIC"
               />
             </label>
             <label>
@@ -103,7 +105,7 @@ export default function LoginForm() {
             <button className="btn primary" disabled={busy}>
               {busy ? "Ingresando..." : "Ingresar"} <ArrowRight size={18} />
             </button>
-            <Link className="plain" href="/auth/forgot-password">Olvidé mi contraseña</Link>
+            <p>¿Olvidaste tu contraseña? Solicita un restablecimiento al administrador APIC.</p>
             {process.env.NODE_ENV === "development" && (
               <Link className="plain" href="/demo">Explorar demostración local</Link>
             )}
