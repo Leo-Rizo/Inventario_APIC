@@ -114,6 +114,7 @@ export type Database = {
         Row: {
           id: string;
           name: string;
+          clave: string | null;
           status: "activa" | "cerrada";
           created_at: string;
           created_by: string | null;
@@ -166,7 +167,7 @@ export type Database = {
         Returns: string;
       };
       create_obra: {
-        Args: { p_name: string };
+        Args: { p_name: string; p_clave?: string };
         Returns: string;
       };
       set_obra_status: {

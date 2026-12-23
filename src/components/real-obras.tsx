@@ -11,6 +11,7 @@ const db = createClient();
 const messages: Record<string, string> = {
   "obra name required": "Indica el nombre de la obra.",
   "obra already exists": "Ya existe una obra con ese nombre.",
+  "obra clave already exists": "Ya existe una obra con esa clave.",
   "not authorized": "Tu cuenta no tiene permiso para administrar obras.",
   "password change required": "Debes cambiar tu contraseña antes de administrar obras.",
   "invalid obra status": "Estado de obra no válido.",
@@ -23,6 +24,7 @@ function friendly(message: string) {
 
 export default function RealObras({ obras, onChanged }: { obras: Obra[]; onChanged: () => Promise<void> }) {
   const [name, setName] = useState("");
+  const [clave, setClave] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -31,9 +33,9 @@ export default function RealObras({ obras, onChanged }: { obras: Obra[]; onChang
     event.preventDefault(); setError(""); setNotice("");
     if (!name.trim()) return setError("Indica el nombre de la obra.");
     setBusy(true);
-    const result = await db.rpc("create_obra", { p_name: name.trim() });
+    const result = await db.rpc("create_obra", { p_name: name.trim(), p_clave: clave.trim() || undefined });
     if (result.error) setError(friendly(result.error.message));
-    else { setNotice("Obra registrada."); setName(""); await onChanged(); }
+    else { setNotice("Obra registrada."); setName(""); setClave(""); await onChanged(); }
     setBusy(false);
   }
 
@@ -50,11 +52,13 @@ export default function RealObras({ obras, onChanged }: { obras: Obra[]; onChang
     {notice && <div className="alert" role="status">{notice}</div>}{error && <div className="alert failure" role="alert">{error}</div>}
     <form onSubmit={create}>
       <label>Nombre de la obra<input value={name} onChange={(e) => setName(e.target.value)} /></label>
+      <label>Clave<input value={clave} onChange={(e) => setClave(e.target.value)} placeholder="Opcional" /></label>
       <button className="btn primary" disabled={busy}>{busy ? "Guardando..." : "Registrar obra"}</button>
     </form>
     {obras.length === 0 ? <p>Aún no hay obras registradas.</p> : <ul className="movement-history">
       {obras.map((obra) => <li key={obra.id} className="detail-row">
         <strong>{obra.name}</strong>
+        {obra.clave && <small>Clave {obra.clave}</small>}
         <span>{obra.status === "activa" ? "Activa" : "Cerrada"}</span>
         {obra.status === "activa"
           ? <button className="plain" disabled={busy} onClick={() => void changeStatus(obra, "cerrada")}>Cerrar obra</button>
