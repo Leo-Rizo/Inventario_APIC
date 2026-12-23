@@ -534,6 +534,34 @@ tbody tr:hover {
 .detail-row span {
   color: var(--muted);
 }
+.obra-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) 72px 88px 130px;
+  gap: 16px;
+  align-items: center;
+  text-align: center;
+}
+.obra-row > strong {
+  text-align: left;
+}
+.obra-row > button {
+  justify-self: center;
+}
+.obra-head {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0 0 8px;
+  border-top: 0;
+}
+@media (max-width: 640px) {
+  .obra-row {
+    grid-template-columns: minmax(0, 1fr) 72px 80px 120px;
+    gap: 10px;
+  }
+}
 .button-row {
   display: flex;
   gap: 9px;

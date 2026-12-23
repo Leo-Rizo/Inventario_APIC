@@ -55,10 +55,11 @@ export default function RealObras({ obras, onChanged }: { obras: Obra[]; onChang
       <label>Clave<input value={clave} onChange={(e) => setClave(e.target.value)} placeholder="Opcional" /></label>
       <button className="btn primary" disabled={busy}>{busy ? "Guardando..." : "Registrar obra"}</button>
     </form>
-    {obras.length === 0 ? <p>Aún no hay obras registradas.</p> : <ul className="movement-history">
-      {obras.map((obra) => <li key={obra.id} className="detail-row">
+    {obras.length === 0 ? <p>Aún no hay obras registradas.</p> : <ul className="movement-history obra-list">
+      <li className="obra-row obra-head" aria-hidden="true"><span>Obra</span><span>Clave</span><span>Estado</span><span>Acción</span></li>
+      {obras.map((obra) => <li key={obra.id} className="detail-row obra-row">
         <strong>{obra.name}</strong>
-        {obra.clave && <small>Clave {obra.clave}</small>}
+        <span>{obra.clave ?? "—"}</span>
         <span>{obra.status === "activa" ? "Activa" : "Cerrada"}</span>
         {obra.status === "activa"
           ? <button className="plain" disabled={busy} onClick={() => void changeStatus(obra, "cerrada")}>Cerrar obra</button>
