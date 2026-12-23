@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, BarChart3, Boxes, BriefcaseBusiness, Clock3, LayoutDashboard, RotateCcw, Tag, Truck } from "lucide-react";
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, BarChart3, Boxes, BriefcaseBusiness, Clock3, LayoutDashboard, Menu, RefreshCw, RotateCcw, Tag, Truck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import type { Database } from "@/lib/supabase/database.types";
 import RealMovements from "@/components/real-movements";
@@ -75,6 +75,7 @@ export default function RealInventory() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [dark, setDark] = useState(false);
+  const [menu, setMenu] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -114,11 +115,11 @@ export default function RealInventory() {
       .reduce((sum, product) => sum + balances.filter((item) => item.product_id === product.id).reduce((n, item) => n + Number(item.quantity ?? 0), 0), 0),
   }));
 
-  function go(id: Section) { setSection(id); }
+  function go(id: Section) { setSection(id); setMenu(false); }
   async function signOut() { await db.auth.signOut(); router.replace("/login"); }
 
   return <div className={`app ${dark ? "dark" : "light"}`}>
-    <aside className="sidebar">
+    <aside className={`sidebar ${menu ? "open" : ""}`}>
       <div className="side-logo"><Image src="/branding/apic-logo.png" alt="Constructora APIC" width={190} height={90} priority /></div>
       <div className="workspace"><span>A</span><div><strong>Constructora APIC</strong><small>Inventario real</small></div></div>
       <nav aria-label="Navegación principal">
@@ -129,8 +130,13 @@ export default function RealInventory() {
       </nav>
       <button className="nav-item logout" onClick={() => void signOut()}>Cerrar sesión</button>
     </aside>
+    {menu && <button className="shade" aria-label="Cerrar menú" onClick={() => setMenu(false)} />}
     <div className="shell">
-      <header className="topbar"><strong>Inventario APIC</strong><div><button className="plain" onClick={() => setDark(!dark)}>Cambiar tema</button><button className="plain" onClick={() => void signOut()}>Salir</button></div></header>
+      <header className="topbar">
+        <button className="mobile-menu" aria-label="Abrir menú" aria-expanded={menu} onClick={() => setMenu(true)}><Menu size={22} /></button>
+        <strong>Inventario APIC</strong>
+        <div><button className="plain topbar-refresh" aria-label="Refrescar página" title="Refrescar página" onClick={() => window.location.reload()}><RefreshCw size={16} /> <span>Refrescar</span></button><button className="plain" onClick={() => setDark(!dark)}>Cambiar tema</button><button className="plain" onClick={() => void signOut()}>Salir</button></div>
+      </header>
       <main className="content real-inventory">
         <span className="eyebrow">CONSTRUCTORA APIC / {titles[section].toUpperCase()}</span>
         <h1>{titles[section]}</h1>
