@@ -458,3 +458,38 @@ No verificado:
 - Vista móvil.
 
 Pendiente antes de Vercel: decisión sobre `SUPABASE_SERVICE_ROLE_KEY` en el host y confirmación del cambio de URLs de Auth en Supabase.
+
+## F9 — despliegue en Vercel y configuración de Auth (producción)
+
+Estado: desplegado en Vercel desde `main` (commit `c966798`). Producción responde en la URL pública. Sin cambios de código en este bloque; solo configuración de hosting y de Auth.
+
+Proyecto de Vercel:
+- Proyecto `inventario-apic`, equipo Hobby, importado desde `Leo-Rizo/Inventario_APIC` en la rama `main`. Framework Next.js; build y output en valores predeterminados.
+- Variables de entorno de producción (y preview): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` y `SUPABASE_SERVICE_ROLE_KEY`. Los valores los pegó el responsable en el panel de Vercel; no están en el repositorio ni en la bitácora.
+- Node.js: cambiado de 26.x a 24.x (`engines` del `package.json`). Redeploy de producción con caché de build desactivada; estado Ready.
+- Integraciones opcionales de Vercel (Supabase, Storage, Postgres): no añadidas.
+- Dominio de producción: `https://inventario-apic.vercel.app`.
+
+Verificación (lectura desde fuera):
+- `/login`, `/manifest.webmanifest`, `/sw.js` e `/icons/icon-192.png` responden 200.
+
+Configuración de Auth en Supabase (proyecto de producción):
+- Site URL: antes `http://localhost:3000/auth/callback`; ahora `https://inventario-apic.vercel.app/auth/callback`.
+- Redirect URLs: `http://localhost:3000/auth/callback` (se conserva para pruebas locales) y `https://inventario-apic.vercel.app/auth/callback`.
+- Verificado en el panel: "Successfully updated site URL" y 2 URLs de redirección.
+
+Estado de cuentas de producción (consulta de solo lectura):
+- Seis cuentas gestionadas con membresía activa.
+- Dos cuentas ya cambiaron su contraseña temporal y han entrado.
+- Cuatro cuentas siguen con cambio obligatorio pendiente; una de ellas ya había entrado sin completar el cambio.
+- Las contraseñas temporales se entregaron por canal privado. Los usuarios y los accesos individuales no se registran en este repositorio.
+
+Archivos privados fuera del repositorio:
+- En `C:\Users\proma\Documents\apic-private\` siguen `usuarios-temp.json` y `miguel-temp.json`, con contraseñas temporales. Pendiente: borrarlos cuando el responsable lo decida.
+
+Pendiente:
+- Acceso real de Miguel o Leonardo a `https://inventario-apic.vercel.app/login`: no verificado por el equipo.
+- Instalación de la PWA en un dispositivo real: no verificado.
+- Vista móvil de F5 a F9 en el despliegue: pendiente.
+- Riesgo abierto: `SUPABASE_SERVICE_ROLE_KEY` sigue en Vercel. `AGENTS.md` pide sustituirla antes de producción; el responsable decidió dejarla para después. Registrar la rotación en una fase posterior.
+- Prueba sintética `PRUEBA SINTETICA F3R3` (APIC-000001, archivada) se conserva en producción por decisión del responsable.
